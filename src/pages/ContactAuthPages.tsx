@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { contactAuthService, type Transaction } from '@/services/contactAuthService'
+import { contactAuthService, autoDetectOrganizationSubdomain, type Transaction } from '@/services/contactAuthService'
 import { Logo, LogoIcon } from '@/components/Logo'
 import { ApiError } from '@/lib/apiClient'
 
@@ -9,14 +9,7 @@ function getStoredOrgLogo(): string | null {
 }
 
 function getAutoDetectedSubdomain(): string {
-  const hostname = window.location.hostname
-  if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-    const parts = hostname.split('.')
-    if (parts.length >= 2) {
-      return parts[0]
-    }
-  }
-  return ''
+  return autoDetectOrganizationSubdomain()
 }
 
 export function ContactLoginPage() {

@@ -131,26 +131,35 @@ const createContactApiClient = () => {
   }
 }
 
+export function autoDetectOrganizationSubdomain(): string {
+  const hostname = window.location.hostname
+  if (hostname === 'localhost' || hostname === '127.0.0.1' || !hostname) {
+    return ''
+  }
+  const apiHost = (import.meta.env.VITE_API_URL || '')
+    .replace(/^https?:\/\//, '')
+    .split('/')[0]
+  const baseDomain = apiHost.startsWith('api.') ? apiHost.slice(4) : apiHost
+  if (!baseDomain || hostname === baseDomain || !hostname.endsWith(`.${baseDomain}`)) {
+    return ''
+  }
+  const candidate = hostname.slice(0, -(baseDomain.length + 1))
+  if (!candidate || candidate.includes('.')) {
+    return ''
+  }
+  return candidate
+}
+
 const contactApi = createContactApiClient()
 
 export const contactAuthService = {
   login: async (data: ContactLoginRequest): Promise<ContactLoginResponse> => {
-    const hostname = window.location.hostname
-    
-    let organization_subdomain = data.organization_subdomain
-    
-    if (!organization_subdomain) {
-      if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-        const parts = hostname.split('.')
-        if (parts.length >= 2) {
-          organization_subdomain = parts[0]
-        }
-      }
-    }
-    
+    const organization_subdomain =
+      data.organization_subdomain || autoDetectOrganizationSubdomain() || undefined
+
     const loginData = {
       ...data,
-      organization_subdomain: organization_subdomain || undefined,
+      organization_subdomain,
     }
     // Backend sets pf_contact_token cookie, so we don't need to store tokens in sessionStorage
     const response = await contactApi.post<ContactLoginResponse>('/contact-auth/login', loginData)
