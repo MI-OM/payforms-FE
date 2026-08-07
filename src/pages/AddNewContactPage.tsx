@@ -1,10 +1,28 @@
-import { useState, type ReactNode } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { ArrowLeft, Check, Loader2, Mail, Key, AlertCircle } from 'lucide-react'
+import { useState, useEffect, type ReactNode } from 'react'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Loader2, Mail, Key, AlertCircle, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { contactService, type CreateContactRequest } from '@/services/contactService'
+import { groupService, type GroupTreeNode } from '@/services/groupService'
 import { toast } from '@/components/ui/use-toast'
+
+interface GroupOption {
+  id: string
+  name: string
+  depth: number
+}
+
+function flattenGroups(nodes: GroupTreeNode[], depth = 0): GroupOption[] {
+  const result: GroupOption[] = []
+  for (const node of nodes) {
+    result.push({ id: node.id, name: node.name, depth })
+    if (node.children?.length) {
+      result.push(...flattenGroups(node.children, depth + 1))
+    }
+  }
+  return result
+}
 
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode }) {
   return (
@@ -25,7 +43,11 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 
 export function AddNewContactPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const groupParam = searchParams.get('group') || ''
   const [loading, setLoading] = useState(false)
+  const [groupOptions, setGroupOptions] = useState<GroupOption[]>([])
+  const [selectedGroupId, setSelectedGroupId] = useState<string>(groupParam)
   const [formData, setFormData] = useState<CreateContactRequest>({
     first_name: '',
     middle_name: '',
@@ -38,8 +60,22 @@ export function AddNewContactPage() {
     guardian_email: '',
     guardian_phone: '',
     require_login: true,
-    must_reset_password: false,
   })
+
+  useEffect(() => {
+    let active = true
+    groupService.getGroupTree()
+      .then(tree => {
+        if (!active) return
+        const options = flattenGroups(tree)
+        setGroupOptions(options)
+        if (groupParam && !options.some(group => group.id === groupParam)) {
+          setSelectedGroupId('')
+        }
+      })
+      .catch(err => console.error('Failed to load groups:', err))
+    return () => { active = false }
+  }, [groupParam])
 
   const handleChange = (field: keyof CreateContactRequest, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -59,16 +95,18 @@ export function AddNewContactPage() {
 
     setLoading(true)
     try {
-      await contactService.createContact(formData)
-      const willReceiveEmail = formData.require_login || formData.must_reset_password
+      await contactService.createContact({
+        ...formData,
+        group_ids: selectedGroupId ? [selectedGroupId] : undefined,
+      })
       toast({
         title: 'Success',
-        description: willReceiveEmail
+        description: formData.require_login
           ? 'Contact created successfully. They will receive a password setup email shortly.'
           : 'Contact created successfully',
       })
       navigate('/contacts')
-    } catch (err) {
+    } catch {
       toast({
         title: 'Error',
         description: 'Failed to create contact. Please try again.',
@@ -265,6 +303,46 @@ export function AddNewContactPage() {
             </div>
           </div>
 
+          {/* Group Assignment */}
+          <div className="bg-white rounded-xl p-6 lg:p-8 shadow-sm">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-lg bg-[#e6e8ea] flex items-center justify-center text-[#191c1e]">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#191c1e] uppercase tracking-wide">Group Assignment</h3>
+                <p className="text-xs text-[#45464d]">Optionally assign the contact to a group</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+              <div className="md:col-span-2">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-[#45464d] mb-2">
+                  Group
+                </label>
+                <select
+                  className="w-full bg-[#f2f4f6] border-none rounded-lg p-3 lg:p-4 text-sm"
+                  value={selectedGroupId}
+                  onChange={(e) => setSelectedGroupId(e.target.value)}
+                >
+                  <option value="">No group</option>
+                  {groupOptions.map(group => (
+                    <option key={group.id} value={group.id}>
+                      {'\u00A0'.repeat(group.depth * 2)}
+                      {group.depth > 0 ? '— ' : ''}
+                      {group.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-[#45464d] mt-2">
+                  {selectedGroupId
+                    ? 'The new contact will be added to this group.'
+                    : 'You can assign the contact to a group later from the contacts list.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Login Settings */}
           <div className="bg-white rounded-xl p-6 lg:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-6">
@@ -300,18 +378,18 @@ export function AddNewContactPage() {
 
               {formData.require_login && (
                 <div className="flex items-start gap-3 p-4 bg-[#f2f4f6] rounded-xl">
-                  <div className="w-8 h-8 rounded-full bg-[#93000a]/10 flex items-center justify-center flex-shrink-0">
-                    <Key className="h-4 w-4 text-[#93000a]" />
+                  <div className="w-8 h-8 rounded-full bg-[#006398]/10 flex items-center justify-center flex-shrink-0">
+                    <Mail className="h-4 w-4 text-[#006398]" />
                   </div>
                   <div className="flex-1">
                     <Toggle
-                      checked={formData.must_reset_password ?? false}
-                      onChange={(v) => setFormData(prev => ({ ...prev, must_reset_password: v }))}
+                      checked={formData.require_login ?? true}
+                      onChange={(v) => setFormData(prev => ({ ...prev, require_login: v }))}
                       label={
                         <div>
-                          <span className="font-semibold">Force password reset on first login</span>
+                          <span className="font-semibold">Require portal login</span>
                           <p className="text-xs text-[#45464d] mt-1">
-                            Contact must change their password immediately after first login
+                            Contact will receive a password setup email and can log in to the student portal
                           </p>
                         </div>
                       }
@@ -328,9 +406,7 @@ export function AddNewContactPage() {
                   <div>
                     <p className="text-sm text-[#009668] font-medium">Automatic email notification</p>
                     <p className="text-xs text-[#45464d] mt-1">
-                      {formData.must_reset_password
-                        ? 'Contact will receive a password setup email immediately after creation.'
-                        : 'Contact will receive login credentials via email after account creation.'}
+                      Contact will receive a password setup email immediately after creation.
                     </p>
                   </div>
                 </div>

@@ -69,21 +69,17 @@ export function FormTargetsPage() {
     if (!id) return
     setSaving(true)
     try {
-      const groupTargets = selectedTargets.filter(t => t.type === 'group')
-      const contactTargets = selectedTargets.filter(t => t.type === 'contact')
-      
-      if (groupTargets.length > 0) {
-        await formService.addFormTargets(id, {
-          target_type: 'group',
-          target_ids: groupTargets.map(t => t.id)
-        })
-      }
-      if (contactTargets.length > 0) {
-        await formService.addFormTargets(id, {
-          target_type: 'contact',
-          target_ids: contactTargets.map(t => t.id)
-        })
-      }
+      const groupTargets = selectedTargets.filter(t => t.type === 'group').map(t => t.id)
+      const contactTargets = selectedTargets.filter(t => t.type === 'contact').map(t => t.id)
+
+      await formService.addFormTargets(id, {
+        target_type: 'group',
+        target_ids: groupTargets
+      })
+      await formService.addFormTargets(id, {
+        target_type: 'contact',
+        target_ids: contactTargets
+      })
       
       toast({ title: 'Success', description: 'Targets updated successfully' })
       navigate(`/forms`)

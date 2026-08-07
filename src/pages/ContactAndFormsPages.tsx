@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { Search, Plus, Filter, Download, Check, X, ArrowRight, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { contactService, type Contact, type Transaction } from '@/services/contactService'
+import { contactService, type Contact, type Transaction, type UpdateContactRequest } from '@/services/contactService'
 import { organizationService } from '@/services/organizationService'
 import { toast } from '@/components/ui/use-toast'
 
@@ -330,7 +330,9 @@ export function EditContactView() {
     guardian_email: '',
     guardian_phone: '',
     is_active: true,
+    must_reset_password: false,
   })
+  const [originalMustResetPassword, setOriginalMustResetPassword] = useState(false)
 
   const fetchContact = useCallback(async () => {
     if (!id) return
@@ -350,7 +352,9 @@ export function EditContactView() {
         guardian_email: contact.guardian_email || '',
         guardian_phone: contact.guardian_phone || '',
         is_active: contact.is_active,
+        must_reset_password: contact.must_reset_password ?? false,
       })
+      setOriginalMustResetPassword(contact.must_reset_password ?? false)
     } catch (err) {
       toast({ title: 'Error', description: 'Failed to load contact', variant: 'destructive' })
       console.error(err)
@@ -372,14 +376,24 @@ export function EditContactView() {
     }
     setSaving(true)
     try {
-      await contactService.updateContact(id, {
+      const payload: UpdateContactRequest = {
         first_name: form.first_name,
         last_name: form.last_name,
         email: form.email,
         phone: form.phone || undefined,
         is_active: form.is_active,
+      }
+      const passwordSetupChanged = form.must_reset_password !== originalMustResetPassword
+      if (passwordSetupChanged) {
+        payload.must_reset_password = form.must_reset_password
+      }
+      await contactService.updateContact(id, payload)
+      toast({
+        title: 'Success',
+        description: form.must_reset_password && passwordSetupChanged
+          ? 'Contact updated. A password setup email has been sent.'
+          : 'Contact updated successfully',
       })
-      toast({ title: 'Success', description: 'Contact updated successfully' })
       navigate(`/contacts/${id}`)
     } catch (err) {
       toast({ title: 'Error', description: 'Failed to update contact', variant: 'destructive' })
@@ -528,6 +542,25 @@ export function EditContactView() {
                   onChange={(e) => setForm({ ...form, guardian_email: e.target.value })}
                 />
               </div>
+            </div>
+
+            <div className="border-t border-outline-variant/10 pt-6">
+              <h3 className="text-sm font-bold text-on-surface-variant mb-4">Portal Access</h3>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 rounded accent-[#006398]"
+                  checked={form.must_reset_password}
+                  onChange={(e) => setForm({ ...form, must_reset_password: e.target.checked })}
+                />
+                <div>
+                  <span className="text-sm font-semibold">Send password setup invitation</span>
+                  <p className="text-xs text-[#45464d] mt-1">
+                    Emails the contact a link to set their password and access the portal. Enabling it issues a fresh
+                    7-day link; disabling it revokes any pending invitation.
+                  </p>
+                </div>
+              </label>
             </div>
 
             <div className="flex gap-3 pt-4">

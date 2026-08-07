@@ -1,5 +1,6 @@
-import { apiClient } from '@/lib/apiClient'
+import { apiClient, ApiError } from '@/lib/apiClient'
 import { getAccessToken } from '@/lib/auth'
+import { contactAuth } from '@/lib/contactAuth'
 
 export interface FormField {
   id: string
@@ -234,12 +235,47 @@ export interface FormSubmissionResult {
 }
 
 const createPublicApiClient = () => {
+  const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
+
+  const request = async <T>(endpoint: string, method: 'GET' | 'POST', body?: unknown): Promise<T> => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+
+    const contactToken = contactAuth.getAccessToken()
+    if (contactToken) {
+      headers['Authorization'] = `Bearer ${contactToken}`
+    }
+
+    const response = await fetch(`${baseUrl}${endpoint}`, {
+      method,
+      headers,
+      credentials: 'include',
+      body: body ? JSON.stringify(body) : undefined,
+    })
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      const message = errorData.message || errorData.error || `Request failed (${response.status})`
+      throw new ApiError(response.status, message, errorData)
+    }
+
+    if (response.status === 204) {
+      return undefined as T
+    }
+
+    const responseText = await response.text()
+    if (!responseText || responseText.trim() === '') {
+      return undefined as T
+    }
+
+    return JSON.parse(responseText) as T
+  }
+
   return {
     get: async <T>(endpoint: string): Promise<T> => {
-      return apiClient.get<T>(endpoint)
+      return request<T>(endpoint, 'GET')
     },
     post: async <T>(endpoint: string, data: unknown): Promise<T> => {
-      return apiClient.post<T>(endpoint, data)
+      return request<T>(endpoint, 'POST', data)
     },
   }
 }

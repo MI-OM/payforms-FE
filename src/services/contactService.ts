@@ -16,6 +16,7 @@ export interface Contact {
   guardian_phone?: string
   is_active: boolean
   require_login: boolean
+  must_reset_password?: boolean
   created_at: string
   groups?: Group[]
   group_hierarchy?: string[]
@@ -46,6 +47,7 @@ export interface CreateContactRequest {
   guardian_phone?: string
   require_login?: boolean
   must_reset_password?: boolean
+  group_ids?: string[]
 }
 
 export interface UpdateContactRequest {
@@ -61,6 +63,7 @@ export interface UpdateContactRequest {
   guardian_email?: string
   guardian_phone?: string
   is_active?: boolean
+  must_reset_password?: boolean
 }
 
 export interface ImportContactRow {

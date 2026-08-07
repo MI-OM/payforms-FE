@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useLocation, useSearchParams } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { publicFormService, type PublicForm, type FormSubmissionData } from '@/services/formService'
-import { paymentService, type Transaction } from '@/services/paymentService'
+import { publicFormService, type PublicForm } from '@/services/formService'
+import { type Transaction } from '@/services/paymentService'
 import { contactService } from '@/services/contactService'
 import { organizationService } from '@/services/organizationService'
 import { reportService } from '@/services/reportService'
@@ -12,6 +12,79 @@ import { contactAuth } from '@/lib/contactAuth'
 import { Loader2 } from 'lucide-react'
 import { getCallbackUrl } from '@/utils/config'
 import { jsPDF } from 'jspdf'
+
+interface VerifiedPayment {
+  reference?: string
+  status?: string
+  message?: string
+  amount?: number
+  amount_paid?: number
+  total?: number
+  total_amount?: number
+  currency?: string
+  customer_email?: string
+  customer_name?: string
+  email?: string
+  paid_at?: string
+  created_at?: string
+  payment_type?: string
+  type?: string
+  name?: string
+  payment_method?: string
+  form_title?: string
+  title?: string
+  organization_name?: string
+  organization?: string
+  organization_logo?: string
+  organization_email?: string
+  organization_phone?: string
+  organization_address?: string
+  offline_payment?: boolean
+}
+
+interface StoredReceiptData {
+  reference?: string
+  amount?: number | string
+  customer_name?: string
+  customer_email?: string
+  form_title?: string
+  organization_name?: string
+  organization_logo?: string
+  organization_email?: string
+  organization_phone?: string
+  organization_address?: string
+  paid_at?: string
+  status?: string
+  payment_method?: string
+}
+
+function getStoredReceiptData(): StoredReceiptData | null {
+  const storedData = sessionStorage.getItem('receipt_data')
+  if (!storedData) return null
+  try {
+    return JSON.parse(storedData) as StoredReceiptData
+  } catch (e) {
+    console.error('Failed to parse stored receipt data', e)
+    return null
+  }
+}
+
+function getPaymentMethodLabel(method?: string): string {
+  switch (method) {
+    case 'ONLINE':
+      return 'Pay Online'
+    case 'CASH':
+      return 'Cash'
+    case 'BANK_TRANSFER':
+      return 'Bank Transfer'
+    case 'POS':
+      return 'POS'
+    case 'CHEQUE':
+      return 'Cheque'
+    default:
+      return 'Paystack'
+  }
+}
 
 function MaterialIcon({ name, className = '', filled = false, style }: { name: string; className?: string; filled?: boolean; style?: React.CSSProperties }) {
   const iconStyle = filled ? { fontVariationSettings: "'FILL' 1", ...style } : style
@@ -90,6 +163,10 @@ export function PublicPaymentPage() {
           }
         }
       } catch (err) {
+        if (err && typeof err === 'object' && 'status' in err && (err as { status: number }).status === 401) {
+          window.location.href = `/contact/login?redirect=${encodeURIComponent(window.location.pathname)}`
+          return
+        }
         setError('Form not found or unavailable')
         console.error(err)
       } finally {
@@ -224,8 +301,8 @@ export function PublicPaymentPage() {
           }
         })
       }
-    } catch (err: any) {
-      const errorMessage = err?.message || 'Failed to submit form. Please try again.'
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to submit form. Please try again.'
       setErrors({ submit: errorMessage })
       console.error('Submission error:', err)
     } finally {
@@ -671,7 +748,6 @@ export function ConfirmPaymentCheckout() {
   const [isProcessing, setIsProcessing] = useState(false)
   
   const formData = state?.formData || { name: '', email: '' }
-  const paymentType = state?.paymentType || 'partial'
   const amount = state?.amount || 0
   const organization = state?.organization || ''
   const reference = state?.reference || ''
@@ -682,7 +758,7 @@ export function ConfirmPaymentCheckout() {
   const handlePay = () => {
     setIsProcessing(true)
     if (reference) {
-      window.location.href = `/payment/success?reference=${reference}`
+      window.location.assign(`/payment/success?reference=${reference}`)
     } else {
       navigate('/payment/success', { state: { formData, amount: totalAmount, organization } })
     }
@@ -811,12 +887,11 @@ export function PaymentSuccessState() {
   const state = location.state as { formData?: { name?: string; email?: string }; amount?: number; organization?: string; studentRef?: string; reference?: string; submission_id?: string; offline_payment?: boolean; payment_method?: string } | null
   
   const [verifying, setVerifying] = useState(true)
-  const [verifiedData, setVerifiedData] = useState<Record<string, any> | null>(null)
+  const [verifiedData, setVerifiedData] = useState<VerifiedPayment | null>(null)
   
   const formData = verifiedData?.customer_name ? { name: verifiedData.customer_name, email: verifiedData.customer_email || '' } : (state?.formData || { name: '', email: '' })
   const organization = verifiedData?.organization_name || verifiedData?.organization || state?.organization || pendingOrganization || ''
-  const submissionId = state?.submission_id || ''
-  
+
   const finalReference = referenceFromUrl || trxrefFromUrl || pendingReference || state?.reference
   
   useEffect(() => {
@@ -839,7 +914,7 @@ export function PaymentSuccessState() {
           sessionStorage.removeItem('pending_payment_amount')
           sessionStorage.removeItem('pending_payment_organization')
         }
-      } catch (err) {
+      } catch {
         setVerifiedData({ 
           reference: refToVerify, 
           status: 'success',
@@ -883,8 +958,9 @@ export function PaymentSuccessState() {
   
   const reference = verifiedData?.reference || finalReference || `PAY-${Math.random().toString(36).substring(2, 10).toUpperCase()}`
   const amount = getAmount()
-  const date = verifiedData?.paid_at || verifiedData?.created_at
-    ? new Date(verifiedData.paid_at || verifiedData.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const verifiedPaidAt = verifiedData?.paid_at || verifiedData?.created_at
+  const date = verifiedPaidAt
+    ? new Date(verifiedPaidAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
   if (verifying) {
@@ -1189,54 +1265,39 @@ export function PaymentFailureState() {
 export function OfficialPaymentReceipt() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const [loading, setLoading] = useState(false)
-  const [transaction, setTransaction] = useState<Transaction | null>(null)
-  const [organization, setOrganization] = useState<{ name: string; logo_url?: string; email?: string; phone?: string; address?: string } | null>(null)
-  const [formTitle, setFormTitle] = useState<string>('')
-
-  useEffect(() => {
-    const storedData = sessionStorage.getItem('receipt_data')
-    
-    if (storedData) {
-      try {
-        const data = JSON.parse(storedData)
-        setTransaction({
-          reference: data.reference,
-          amount: data.amount?.toString() || '0',
-          amount_paid: data.amount?.toString() || '0',
-          customer_name: data.customer_name,
-          customer_email: data.customer_email,
-          form_title: data.form_title,
-          paid_at: data.paid_at,
-          created_at: data.paid_at || new Date().toISOString(),
-          status: data.status || 'PAID',
-          payment_method: data.payment_method,
-        } as any)
-        setFormTitle(data.form_title || 'Payment')
-        setOrganization({ 
-          name: data.organization_name || 'Payforms', 
-          logo_url: data.organization_logo,
-          email: data.organization_email,
-          phone: data.organization_phone,
-          address: data.organization_address,
-        })
-      } catch (e) {
-        console.error('Failed to parse stored receipt data', e)
-        setOrganization({ name: 'Payforms' })
+  const storedReceipt = getStoredReceiptData()
+  const transaction: Partial<Transaction> | null = storedReceipt
+    ? {
+        reference: storedReceipt.reference,
+        amount: storedReceipt.amount?.toString() || '0',
+        amount_paid: storedReceipt.amount?.toString() || '0',
+        customer_name: storedReceipt.customer_name,
+        customer_email: storedReceipt.customer_email,
+        form_title: storedReceipt.form_title,
+        paid_at: storedReceipt.paid_at,
+        created_at: storedReceipt.paid_at || new Date().toISOString(),
+        status: (storedReceipt.status || 'PAID') as Transaction['status'],
+        payment_method: storedReceipt.payment_method,
       }
-    } else {
-      setOrganization({ name: 'Payforms' })
-    }
-  }, [id])
+    : null
+  const formTitle = storedReceipt?.form_title || 'Payment'
+  const organization = {
+    name: storedReceipt?.organization_name || 'Payforms',
+    logo_url: storedReceipt?.organization_logo,
+    email: storedReceipt?.organization_email,
+    phone: storedReceipt?.organization_phone,
+    address: storedReceipt?.organization_address,
+  }
 
   const contactName = transaction?.customer_name || 'Customer'
   const contactEmail = transaction?.customer_email || ''
   const studentRef = id?.slice(0, 12).toUpperCase() || ''
-  const organizationName = organization?.name || 'Payforms'
+  const organizationName = organization.name
   const reference = transaction?.reference || id || ''
   const amount = transaction?.amount ? parseFloat(transaction.amount) : transaction?.amount_paid ? parseFloat(transaction.amount_paid) : 0
-  const date = transaction?.paid_at || transaction?.created_at
-    ? new Date(transaction.paid_at || transaction.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const paidAt = transaction?.paid_at || transaction?.created_at
+  const date = paidAt
+    ? new Date(paidAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
   const handleDownloadPDF = () => {
@@ -1323,11 +1384,7 @@ export function OfficialPaymentReceipt() {
 
     doc.setTextColor(60, 60, 60)
     doc.text('Method:', pageWidth / 2 + 10, y)
-    const methodLabel = (transaction as any)?.payment_method === 'ONLINE' ? 'Pay Online' : 
-                        (transaction as any)?.payment_method === 'CASH' ? 'Cash' :
-                        (transaction as any)?.payment_method === 'BANK_TRANSFER' ? 'Bank Transfer' :
-                        (transaction as any)?.payment_method === 'POS' ? 'POS' :
-                        (transaction as any)?.payment_method === 'CHEQUE' ? 'Cheque' : 'Paystack'
+    const methodLabel = getPaymentMethodLabel(transaction?.payment_method)
     doc.setTextColor(0, 0, 0)
     doc.text(methodLabel, pageWidth - margin, y, { align: 'right' })
     y += 20
@@ -1383,14 +1440,6 @@ export function OfficialPaymentReceipt() {
   }
 
   const handlePrint = () => window.print()
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#f7f9fb] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#006398]" />
-      </div>
-    )
-  }
 
   return (
     <div className="min-h-screen bg-[#f7f9fb] text-[#191c1e] font-['Inter'] selection:bg-[#188ace] selection:text-white">
@@ -1480,11 +1529,7 @@ export function OfficialPaymentReceipt() {
                   <span className="text-sm font-['Manrope'] font-bold text-[#191c1e]">{reference}</span>
                   <span className="text-sm font-['Inter'] text-[#45464d]">Method</span>
                   <span className="text-sm font-['Manrope'] font-bold text-[#191c1e]">
-                    {(transaction as any)?.payment_method === 'ONLINE' ? 'Pay Online' : 
-                     (transaction as any)?.payment_method === 'CASH' ? 'Cash' :
-                     (transaction as any)?.payment_method === 'BANK_TRANSFER' ? 'Bank Transfer' :
-                     (transaction as any)?.payment_method === 'POS' ? 'POS' :
-                     (transaction as any)?.payment_method === 'CHEQUE' ? 'Cheque' : 'Paystack'}
+                    {getPaymentMethodLabel(transaction?.payment_method)}
                   </span>
                 </div>
               </div>

@@ -355,7 +355,7 @@ export function ContactsManagement() {
               Send Reminder
             </Button>
           </Link>
-          <Link to="/contacts/new">
+          <Link to={selectedGroupId || filters.group_id ? `/contacts/new?group=${selectedGroupId || filters.group_id}` : '/contacts/new'}>
             <Button className="bg-black text-white font-semibold px-5 py-2.5 rounded-md flex items-center gap-2 hover:opacity-90 transition-opacity">
               <Plus className="h-4 w-4" />
               New Contact
