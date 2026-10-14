@@ -61,7 +61,7 @@ export function AllImportActivities() {
   }
 
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-end mb-8">
           <div>

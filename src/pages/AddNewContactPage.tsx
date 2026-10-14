@@ -118,7 +118,7 @@ export function AddNewContactPage() {
   }
 
   return (
-    <div className="min-h-screen p-4 lg:p-8">
+    <div className="min-h-screen py-4 lg:py-8">
       <div className="max-w-5xl mx-auto">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#45464d] font-medium mb-4">

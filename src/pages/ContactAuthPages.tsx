@@ -1002,7 +1002,7 @@ export function ContactDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] p-8 overflow-hidden">
+    <div className="min-h-screen bg-[#f7f9fb] py-8 overflow-hidden">
       <div className="mb-8">
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
           Welcome back, {getContactName()}

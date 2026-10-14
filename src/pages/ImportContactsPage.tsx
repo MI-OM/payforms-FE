@@ -165,7 +165,7 @@ export function ImportContactsPage() {
   }
 
   return (
-    <div className="min-h-screen p-4 lg:p-8 flex flex-col">
+    <div className="min-h-screen py-4 lg:py-8 flex flex-col">
       <div className="max-w-5xl mx-auto flex-1 w-full">
         {/* Header */}
         <div className="mb-8">

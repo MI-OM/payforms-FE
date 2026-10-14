@@ -177,7 +177,7 @@ export function AdminDashboardContent() {
 
 function EmptyState() {
   return (
-    <div className="max-w-6xl mx-auto p-8 md:p-12">
+    <div className="max-w-6xl mx-auto py-8 md:py-12">
       {/* Welcome Header */}
       <header className="mb-12">
         <div className="flex flex-col gap-2">
@@ -310,7 +310,7 @@ function LiveDashboard({ summary, analytics, transactions, topForms, forms, audi
   })) || []
 
   return (
-    <div className="max-w-[1600px] mx-auto px-6 py-4">
+    <div className="max-w-[1600px] mx-auto py-4">
       {/* KPI Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
         <div className="bg-[#ffffff] p-4 sm:p-6 rounded-xl border-l-4 border-black shadow-sm group hover:shadow-md transition-all">

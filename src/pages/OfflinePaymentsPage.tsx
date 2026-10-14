@@ -422,7 +422,7 @@ export function OfflinePaymentsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] p-4 lg:p-8">
+    <div className="min-h-screen bg-[#f7f9fb] py-4 lg:py-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
           <div className="flex items-center gap-4">

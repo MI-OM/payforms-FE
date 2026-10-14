@@ -102,7 +102,7 @@ export function ContactNotificationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] p-8">
+    <div className="min-h-screen bg-[#f7f9fb] py-8">
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">

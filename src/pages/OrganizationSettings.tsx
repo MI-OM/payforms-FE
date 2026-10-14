@@ -1138,7 +1138,7 @@ export function OrganizationSettings() {
         </nav>
       </div>
 
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         <div className="max-w-3xl">
           <h1 className="text-2xl font-extrabold tracking-tight mb-6 text-gray-900 capitalize">
             {activeTab === 'integrations' ? 'Integrations & Keys' : activeTab} Settings

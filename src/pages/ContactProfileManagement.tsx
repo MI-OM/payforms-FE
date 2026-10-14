@@ -85,7 +85,7 @@ export function ContactProfileManagement() {
   const fullName = [contact.first_name, contact.last_name].filter(Boolean).join(' ')
 
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-4xl mx-auto">
         <Button 
           variant="ghost" 

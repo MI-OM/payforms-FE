@@ -78,7 +78,7 @@ export function IndividualTransactionDetail() {
   const statusColor = statusColors[transaction.status] || { bg: 'bg-gray-100', text: 'text-gray-700' }
 
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-2 text-sm text-on-surface-variant mb-4">
           <button onClick={() => navigate('/transactions')} className="hover:text-on-surface flex items-center gap-1">

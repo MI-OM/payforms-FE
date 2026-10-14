@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 
 export function DeleteContactConfirmationModal() {
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center p-8">
+    <div className="min-h-screen bg-surface flex items-center justify-center py-8">
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-sm">
         <div className="bg-surface-container-lowest w-full max-w-md rounded-xl shadow-lg overflow-hidden">
           <div className="p-8 text-center">

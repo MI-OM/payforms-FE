@@ -336,7 +336,7 @@ export function ContactsManagement() {
   const allGroups = flattenGroups(groups)
 
   return (
-    <div className="min-h-screen p-4 lg:p-8">
+    <div className="min-h-screen py-4 lg:py-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 lg:mb-10 gap-4 lg:gap-6">
         <div>
           <h1 className="text-4xl font-extrabold tracking-tight text-[#191c1e] mb-2">Contacts</h1>

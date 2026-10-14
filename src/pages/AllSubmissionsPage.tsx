@@ -187,7 +187,7 @@ export function AllSubmissionsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gray-50 py-4 md:py-8">
       <div className="max-w-6xl mx-auto">
         <button 
           onClick={() => window.history.back()}

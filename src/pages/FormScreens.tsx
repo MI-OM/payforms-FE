@@ -691,7 +691,7 @@ export function FormDeleteConfirmation() {
   }
 
   return (
-    <div className="flex items-center justify-center p-8">
+    <div className="flex items-center justify-center py-8">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
           <AlertTriangle className="h-8 w-8 text-red-600" />

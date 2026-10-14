@@ -112,7 +112,7 @@ export function ContactFormsPage() {
   const contactName = contact ? [contact.first_name, contact.last_name].filter(Boolean).join(' ') : 'Student'
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] p-8">
+    <div className="min-h-screen bg-[#f7f9fb] py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">My Forms</h1>
         <p className="text-gray-500 mt-1">Forms and payment pages available to you</p>

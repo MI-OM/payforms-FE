@@ -59,7 +59,7 @@ export function DashboardLayout() {
         />
 
         {/* Page Content */}
-        <section className="flex-1">
+        <section className="flex-1 px-4 sm:px-6">
           <Outlet />
         </section>
       </main>

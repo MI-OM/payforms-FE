@@ -21,7 +21,7 @@ export function ContactLayout() {
         "min-h-screen bg-[#f7f9fb] flex flex-col transition-all duration-300",
         sidebarCollapsed ? "ml-16" : "ml-64"
       )}>
-        <section className="flex-1 overflow-hidden">
+        <section className="flex-1 overflow-hidden px-4 sm:px-6">
           <Outlet />
         </section>
       </main>

@@ -26,7 +26,7 @@ export function FormWidgetTemplatesShowcase() {
   }
   
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-end mb-8">
           <div>
@@ -135,7 +135,7 @@ export function FullStatementTemplateContact() {
   }
 
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
           <button onClick={() => navigate(`/contacts/${id}`)} className="p-2 hover:bg-surface-container-low rounded-lg">
@@ -249,7 +249,7 @@ export function FullTransactionHistoryContact() {
   }
 
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
           <button onClick={() => navigate(`/contacts/${id}`)} className="p-2 hover:bg-surface-container-low rounded-lg">
@@ -412,7 +412,7 @@ export function EditContactView() {
   }
 
   return (
-    <div className="min-h-screen bg-surface p-8">
+    <div className="min-h-screen bg-surface py-8">
       <div className="max-w-3xl mx-auto">
         <Button 
           variant="ghost" 

@@ -150,7 +150,7 @@ export function ContactTransactionsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] p-8">
+    <div className="min-h-screen bg-[#f7f9fb] py-8">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Transaction History</h1>
