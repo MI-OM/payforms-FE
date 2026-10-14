@@ -269,6 +269,7 @@ export function PublicPaymentPage() {
         sessionStorage.setItem('pending_payment_reference', result.payment?.reference || '')
         sessionStorage.setItem('pending_payment_amount', (paymentType === 'partial' ? parseFloat(partialAmount) : (form?.amount || 0)).toString())
         sessionStorage.setItem('pending_payment_organization', form?.organization_name || '')
+        sessionStorage.setItem('pending_payment_offline', 'true')
         navigate(`/payment/success`, {
           state: {
             submission_id: result.submission?.id,
@@ -289,9 +290,11 @@ export function PublicPaymentPage() {
         sessionStorage.setItem('pending_payment_reference', paymentReference)
         sessionStorage.setItem('pending_payment_amount', (paymentType === 'partial' ? parseFloat(partialAmount) : (form?.amount || 0)).toString())
         sessionStorage.setItem('pending_payment_organization', form?.organization_name || '')
+        sessionStorage.removeItem('pending_payment_offline')
         window.location.href = paystackUrl
       } else {
         sessionStorage.removeItem('pending_payment_reference')
+        sessionStorage.removeItem('pending_payment_offline')
         navigate(`/payment/success`, {
           state: {
             submission_id: result.submission?.id,
@@ -888,6 +891,8 @@ export function PaymentSuccessState() {
   
   const [verifying, setVerifying] = useState(true)
   const [verifiedData, setVerifiedData] = useState<VerifiedPayment | null>(null)
+  const [verifyError, setVerifyError] = useState<string | null>(null)
+  const isOfflinePayment = Boolean(state?.offline_payment || sessionStorage.getItem('pending_payment_offline') === 'true')
   
   const formData = verifiedData?.customer_name ? { name: verifiedData.customer_name, email: verifiedData.customer_email || '' } : (state?.formData || { name: '', email: '' })
   const organization = verifiedData?.organization_name || verifiedData?.organization || state?.organization || pendingOrganization || ''
@@ -896,6 +901,13 @@ export function PaymentSuccessState() {
   
   useEffect(() => {
     const verifyPaymentCallback = async () => {
+      // Offline (cash / bank transfer) payments are confirmed by an admin, not
+      // by Paystack, so there is nothing to verify against the provider here.
+      if (isOfflinePayment) {
+        setVerifying(false)
+        return
+      }
+
       const refToVerify = referenceFromUrl || trxrefFromUrl || pendingReference
       if (!refToVerify) {
         console.log('[PaymentSuccess] No reference to verify')
@@ -907,26 +919,36 @@ export function PaymentSuccessState() {
         const result = await publicFormService.verifyPayment(refToVerify)
         console.log('[PaymentSuccess] Full API response:', JSON.stringify(result, null, 2))
         console.log('[PaymentSuccess] Available keys:', Object.keys(result))
+
+        // The public verify endpoint reports soft failures (e.g. payment not
+        // found / provider verification failed) as HTTP 200 with success:false.
+        // Never treat those as a confirmed payment.
+        if ((result as { success?: boolean; message?: string }).success === false) {
+          setVerifyError(
+            (result as { message?: string }).message
+              || 'We could not verify this payment. If you were debited, please contact support.',
+          )
+          return
+        }
+        
         setVerifiedData(result)
         
         if (result.reference) {
           sessionStorage.removeItem('pending_payment_reference')
           sessionStorage.removeItem('pending_payment_amount')
           sessionStorage.removeItem('pending_payment_organization')
+          sessionStorage.removeItem('pending_payment_offline')
         }
-      } catch {
-        setVerifiedData({ 
-          reference: refToVerify, 
-          status: 'success',
-          message: 'Payment confirmed by Paystack'
-        })
+      } catch (error) {
+        console.error('[PaymentSuccess] Verification failed', error)
+        setVerifyError('We could not verify this payment with the payment provider. If you were debited, please contact support with your reference.')
       } finally {
         setVerifying(false)
       }
     }
     
     verifyPaymentCallback()
-  }, [referenceFromUrl, trxrefFromUrl, pendingReference])
+  }, [referenceFromUrl, trxrefFromUrl, pendingReference, isOfflinePayment])
   
   const getAmount = () => {
     if (verifiedData?.amount) {
@@ -956,7 +978,7 @@ export function PaymentSuccessState() {
     return 0
   }
   
-  const reference = verifiedData?.reference || finalReference || `PAY-${Math.random().toString(36).substring(2, 10).toUpperCase()}`
+  const reference = verifiedData?.reference || finalReference || ''
   const amount = getAmount()
   const verifiedPaidAt = verifiedData?.paid_at || verifiedData?.created_at
   const date = verifiedPaidAt
@@ -970,6 +992,68 @@ export function PaymentSuccessState() {
           <Loader2 className="h-12 w-12 animate-spin text-[#000] mx-auto mb-4" />
           <p className="text-[#45464d]">Verifying payment...</p>
         </div>
+      </div>
+    )
+  }
+
+  if (verifyError) {
+    return (
+      <div className="min-h-screen bg-[#f7f9fb] text-[#191c1e] flex flex-col">
+        <nav className="w-full top-0 sticky bg-[#f7f9fb] flex justify-between items-center px-6 py-4 max-w-7xl mx-auto z-50">
+          <span className="text-xl font-extrabold tracking-tight text-[#191c1e] font-['Manrope']">Payforms</span>
+          <div className="cursor-pointer active:scale-95 text-[#191c1e]">
+            <MaterialIcon name="lock" />
+          </div>
+        </nav>
+
+        <main className="flex-1 flex items-center justify-center px-4 py-12">
+          <div className="bg-white w-full max-w-lg rounded-xl shadow-[0_40px_100px_-20px_rgba(25,28,30,0.1)] border border-[#eceef0] overflow-hidden">
+            <div className="p-10 flex flex-col items-center text-center">
+              <div className="mb-8 relative">
+                <div className="absolute inset-0 bg-[#ba1a1a] opacity-10 blur-2xl rounded-full"></div>
+                <div className="relative w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-sm border border-[#f2d7d7]">
+                  <MaterialIcon name="error" className="w-16 h-16 text-[#ba1a1a]" />
+                </div>
+              </div>
+
+              <h1 className="font-['Manrope'] font-extrabold text-3xl tracking-tight mb-4 text-[#191c1e]">Payment Not Verified</h1>
+              <div className="inline-flex items-center gap-2 bg-[#fff1f1] px-4 py-1.5 rounded-full mb-6">
+                <MaterialIcon name="gpp_maybe" className="w-5 h-5 text-[#ba1a1a]" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#ba1a1a] font-['Inter']">Verification Failed</span>
+              </div>
+
+              <p className="text-[#45464d] leading-relaxed px-4 mb-8 font-medium">{verifyError}</p>
+
+              {reference && (
+                <div className="w-full bg-[#f2f4f6] rounded-xl p-6 mb-8 text-left">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs uppercase tracking-widest font-bold text-[#45464d] font-['Inter']">Reference</span>
+                    <span className="font-mono text-sm font-semibold text-[#191c1e]">{reference}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="w-full flex flex-col gap-4">
+                <button
+                  onClick={() => window.location.reload()}
+                  className="w-full py-4 bg-[#000] text-white rounded-md font-bold text-sm tracking-wide shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
+                >
+                  Try Again
+                </button>
+                <a
+                  href={contactAuth.isLoggedIn() ? '/contact/dashboard' : window.location.origin}
+                  className="w-full py-2 text-[#45464d] hover:text-[#191c1e] transition-colors text-sm font-bold tracking-tight text-center underline underline-offset-4 decoration-[#c6c6cd]/30"
+                >
+                  Return to Home
+                </a>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer className="w-full py-8 bg-transparent flex flex-col md:flex-row justify-center items-center gap-6 opacity-60">
+          <p className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d]">© 2024 Payforms Secure Payment Protocol</p>
+        </footer>
       </div>
     )
   }
@@ -1018,7 +1102,7 @@ export function PaymentSuccessState() {
               <MaterialIcon name="verified" className="w-5 h-5 text-[#009668]" />
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#009668] font-['Inter']">Payment Verified</span>
             </div>
-            {(state?.offline_payment || verifiedData?.offline_payment) && (
+            {isOfflinePayment && (
               <div className="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
                 <p className="font-semibold mb-1">Awaiting Confirmation</p>
                 <p>Your {state?.payment_method?.toLowerCase().replace('_', ' ') || 'offline'} payment is pending admin review. You will be notified once confirmed.</p>
@@ -1031,7 +1115,7 @@ export function PaymentSuccessState() {
             <div className="w-full bg-[#f2f4f6] rounded-xl p-6 mb-10 text-left space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-xs uppercase tracking-widest font-bold text-[#45464d] font-['Inter']">Reference</span>
-                <span className="font-mono text-sm font-semibold text-[#191c1e]">{reference}</span>
+                <span className="font-mono text-sm font-semibold text-[#191c1e]">{reference || '—'}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs uppercase tracking-widest font-bold text-[#45464d] font-['Inter']">Amount</span>
@@ -1065,7 +1149,9 @@ export function PaymentSuccessState() {
             
             <div className="w-full flex flex-col gap-4">
               <button
+                disabled={!reference}
                 onClick={() => {
+                  if (!reference) return
                   sessionStorage.setItem('receipt_data', JSON.stringify({
                     reference,
                     amount,
@@ -1083,7 +1169,7 @@ export function PaymentSuccessState() {
                   }))
                   navigate(`/payment/receipt/${reference}`)
                 }}
-                className="w-full py-4 bg-[#000] text-white rounded-md font-bold text-sm tracking-wide shadow-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                className="w-full py-4 bg-[#000] text-white rounded-md font-bold text-sm tracking-wide shadow-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
               >
                 <MaterialIcon name="download" className="w-8 h-8" />
                 Download Receipt
