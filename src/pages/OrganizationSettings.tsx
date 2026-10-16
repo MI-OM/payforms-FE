@@ -922,123 +922,54 @@ function SecuritySettings() {
 }
 
 function PaymentsSettings() {
-  const [loading, setLoading] = useState(true)
-  const [settings, setSettings] = useState({
-    partial_payment_limit: 100,
-    enabled_payment_methods: ['ONLINE'] as ('ONLINE' | 'CASH' | 'BANK_TRANSFER' | 'POS' | 'CHEQUE')[],
-  })
-  const [isSaving, setIsSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
-
-  const fetchSettings = useCallback(async () => {
-    setLoading(true)
-    try {
-      const org = await organizationService.getSettings()
-      setSettings({
-        partial_payment_limit: org.partial_payment_limit ?? 100,
-        enabled_payment_methods: org.enabled_payment_methods && org.enabled_payment_methods.length > 0 
-          ? org.enabled_payment_methods 
-          : ['ONLINE'],
-      })
-    } catch (err) {
-      console.error('Failed to load settings', err)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    fetchSettings()
-  }, [fetchSettings])
-
-  const handleSave = async () => {
-    setIsSaving(true)
-    try {
-      await organizationService.updateSettings(settings)
-      setSaved(true)
-      setTimeout(() => setSaved(false), 2000)
-    } catch (err) {
-      toast({ title: 'Error', description: 'Failed to save settings', variant: 'destructive' })
-      console.error(err)
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-6">
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+        <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <p className="font-medium text-amber-900">Payment Settings - Coming Soon</p>
+          <p className="text-sm text-amber-700 mt-1">
+            Advanced payment method configuration and partial payment limits will be available soon. 
+            Currently, online payments via Paystack are enabled by default.
+          </p>
+        </div>
+      </div>
+
       <div className="bg-white rounded-xl p-6 shadow-sm">
-        <h3 className="font-bold mb-4 text-gray-900">Partial Payments</h3>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-gray-700">Partial Payment Limit (%)</Label>
-            <Input 
-              type="number"
-              min="0"
-              max="100"
-              value={settings.partial_payment_limit}
-              onChange={(e) => setSettings({...settings, partial_payment_limit: parseInt(e.target.value) || 0})}
-              placeholder="100"
-            />
-            <p className="text-xs text-gray-500">Maximum percentage of total amount that can be paid as partial payment (0-100)</p>
+        <h3 className="font-bold mb-4 text-gray-900">Current Payment Configuration</h3>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between py-2">
+            <div>
+              <p className="font-medium text-gray-900">Online Payments (Paystack)</p>
+              <p className="text-sm text-gray-500">Accept card payments and bank transfers via Paystack</p>
+            </div>
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium">
+              <Check className="h-4 w-4" />
+              Enabled
+            </span>
+          </div>
+          <div className="border-t pt-3">
+            <p className="text-xs text-gray-500">
+              To configure your Paystack integration, go to <strong>Integrations</strong> tab and add your API keys.
+            </p>
           </div>
         </div>
       </div>
 
       <div className="bg-white rounded-xl p-6 shadow-sm">
-        <h3 className="font-bold mb-4 text-gray-900">Payment Methods</h3>
-        <div className="space-y-3">
-          <p className="text-sm text-gray-500 mb-4">
-            Select which payment methods your contacts can use on checkout. Offline methods create pending payments that require admin confirmation.
-          </p>
-          {(['ONLINE', 'CASH', 'BANK_TRANSFER', 'POS', 'CHEQUE'] as const).map((method) => (
-            <div key={method} className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id={`payment-method-${method}`}
-                checked={settings.enabled_payment_methods?.includes(method) ?? false}
-                onChange={(e) => {
-                  const current = settings.enabled_payment_methods || ['ONLINE']
-                  const updated = e.target.checked
-                    ? [...current, method]
-                    : current.filter(m => m !== method)
-                  setSettings({
-                    ...settings,
-                    enabled_payment_methods: updated.length > 0 ? updated : ['ONLINE']
-                  })
-                }}
-                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-              />
-              <Label htmlFor={`payment-method-${method}`} className="text-gray-700 cursor-pointer">
-                {method === 'ONLINE' && 'Pay Online'}
-                {method === 'CASH' && 'Cash'}
-                {method === 'BANK_TRANSFER' && 'Bank Transfer'}
-                {method === 'POS' && 'POS'}
-                {method === 'CHEQUE' && 'Cheque'}
-              </Label>
+        <h3 className="font-bold mb-4 text-gray-900">Offline Payment Methods</h3>
+        <p className="text-sm text-gray-500 mb-4">
+          Cash, Bank Transfer, POS, and Cheque options will be available in a future update. 
+          These will allow contacts to make payments offline and admins to confirm them manually.
+        </p>
+        <div className="space-y-2">
+          {['Cash', 'Bank Transfer', 'POS', 'Cheque'].map((method) => (
+            <div key={method} className="flex items-center justify-between py-2 opacity-50">
+              <p className="text-gray-600">{method}</p>
+              <span className="text-xs text-gray-400">Coming soon</span>
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="flex justify-end items-center gap-3">
-        {saved && (
-          <span className="flex items-center gap-1 text-green-600 text-sm">
-            <Check className="h-4 w-4" />
-            Preferences saved
-          </span>
-        )}
-        <Button onClick={handleSave} disabled={isSaving}>
-          {isSaving ? 'Saving...' : 'Save Preferences'}
-        </Button>
       </div>
     </div>
   )
@@ -1102,10 +1033,12 @@ function BillingSettings() {
         <div className="bg-white rounded-xl p-6 shadow-sm">
           <div className="flex justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          </div>        </div>
+          </div>
+        </div>
         <div className="bg-white rounded-xl p-6 shadow-sm">
           <h3 className="font-bold mb-4 text-gray-900">Usage</h3>
-          <p className="text-gray-600">Loading usage data...</p>        </div>
+          <p className="text-gray-600">Loading usage data...</p>
+        </div>
       </div>
     )
   }
