@@ -601,6 +601,7 @@ export async function setFeatureFlag(key: string, enabled: boolean, description?
       key,
       enabled,
       description: description || null,
+      metadata: null,
       updated_by_platform_user_id: OPERATOR.id,
       updated_by_email: OPERATOR.email,
       created_at: new Date().toISOString(),

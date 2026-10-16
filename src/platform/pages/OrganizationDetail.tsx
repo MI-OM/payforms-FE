@@ -15,9 +15,8 @@ import {
   setOrgEntitlements,
   startImpersonation,
   listPlans,
-  type PlanCatalogItem,
 } from '../services/consoleData'
-import type { OrgDetailResponse, OrgEntitlementsView, OrgStatusEvent, PlatformUserSummary } from '../types'
+import type { OrgDetailResponse, OrgEntitlementsView, OrgStatusEvent, PlatformUserSummary, PlanCatalogItem } from '../types'
 import { setActiveImpersonation } from '../lib/impersonation'
 import { PageHeader, StatusBadge } from '../components/StatusBadge'
 import { formatDate, formatDateTime, formatNumber, planTone, statusTone } from '../lib/format'
