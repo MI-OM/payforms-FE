@@ -527,9 +527,40 @@ export async function listSettings(
   return simulateLatency(paginate(rows, page, limit))
 }
 
-export async function setSetting(key: string, value: string): Promise<PlatformSettingView> {
+export async function setSetting(
+  key: string, 
+  value: any,
+  options?: {
+    value_type?: 'string' | 'number' | 'boolean' | 'json'
+    category?: string
+    description?: string
+    is_secret?: boolean
+  }
+): Promise<PlatformSettingView> {
   if (!USE_PLATFORM_MOCKS) {
-    return request<PlatformSettingView>(`/platform/settings/${key}`, { method: 'PUT', body: JSON.stringify({ value }) })
+    const body: any = { value }
+    
+    // Infer value_type if not provided
+    if (options?.value_type) {
+      body.value_type = options.value_type
+    } else if (typeof value === 'number') {
+      body.value_type = 'number'
+    } else if (typeof value === 'boolean') {
+      body.value_type = 'boolean'
+    } else if (typeof value === 'object' && value !== null) {
+      body.value_type = 'json'
+    } else {
+      body.value_type = 'string'
+    }
+    
+    if (options?.category) body.category = options.category
+    if (options?.description) body.description = options.description
+    if (options?.is_secret !== undefined) body.is_secret = options.is_secret
+    
+    return request<PlatformSettingView>(`/platform/settings/${key}`, { 
+      method: 'PUT', 
+      body: JSON.stringify(body)
+    })
   }
   const setting = mockSettings.find((s) => s.key === key)
   if (!setting) throw new Error('Setting not found')
@@ -553,18 +584,34 @@ export async function listFeatureFlags(): Promise<Paginated<FeatureFlagView>> {
  * The backend responds `{ flag }`; this unwraps to the flag itself so callers
  * receive the type they are promised.
  */
-export async function setFeatureFlag(key: string, enabled: boolean): Promise<FeatureFlagView> {
+export async function setFeatureFlag(key: string, enabled: boolean, description?: string): Promise<FeatureFlagView> {
   if (!USE_PLATFORM_MOCKS) {
+    const body: any = { enabled }
+    if (description) body.description = description
     const result = await request<{ flag: FeatureFlagView }>(`/platform/feature-flags/${key}`, {
       method: 'PUT',
-      body: JSON.stringify({ enabled }),
+      body: JSON.stringify(body),
     })
     return result.flag
   }
-  const flag = mockFlags.find((f) => f.key === key)
-  if (!flag) throw new Error('Flag not found')
-  flag.enabled = enabled
-  flag.updated_at = new Date().toISOString()
+  let flag = mockFlags.find((f) => f.key === key)
+  if (!flag) {
+    flag = {
+      id: mockId('flag'),
+      key,
+      enabled,
+      description: description || null,
+      updated_by_platform_user_id: OPERATOR.id,
+      updated_by_email: OPERATOR.email,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+    mockFlags.push(flag)
+  } else {
+    flag.enabled = enabled
+    if (description) flag.description = description
+    flag.updated_at = new Date().toISOString()
+  }
   return simulateLatency(flag)
 }
 
