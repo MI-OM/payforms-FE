@@ -1,5 +1,6 @@
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from './auth'
 import { AuthorizationError, ForbiddenError } from './authorization'
+import { clearActiveImpersonation, getActiveImpersonation } from '@/platform/lib/impersonation'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
@@ -124,6 +125,16 @@ async function request<T>(
     debug.log('[API] Response:', { status: response.status, statusText: response.statusText, url })
 
     if (response.status === 401) {
+      const impersonation = getActiveImpersonation()
+      if (impersonation) {
+        const organizationId = impersonation.organization_id
+        clearActiveImpersonation()
+        window.location.href = organizationId
+          ? `/platform/organizations/${organizationId}`
+          : '/platform'
+        throw new ApiError(401, 'Impersonation session ended. Returning to the platform console.')
+      }
+
       const refreshToken = getRefreshToken()
       if (refreshToken) {
         try {

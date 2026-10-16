@@ -1,10 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { Sidebar } from './Sidebar'
 import { TopNav } from './TopNav'
 import { organizationService } from '@/services/organizationService'
+import { ImpersonationBanner } from '@/platform/components/ImpersonationBanner'
+import {
+  getActiveImpersonation,
+  revokeActiveImpersonation,
+  subscribeImpersonation,
+  type ActiveImpersonation,
+} from '@/platform/lib/impersonation'
+import { endImpersonationSession } from '@/platform/services/consoleData'
+import { toast } from '@/components/ui/use-toast'
 
 export function DashboardLayout() {
   const navigate = useNavigate()
@@ -12,6 +21,10 @@ export function DashboardLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [orgLogo, setOrgLogo] = useState<string | null>(null)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [impersonation, setImpersonation] = useState<ActiveImpersonation | null>(() => getActiveImpersonation())
+  const [endingImpersonation, setEndingImpersonation] = useState(false)
+
+  useEffect(() => subscribeImpersonation(() => setImpersonation(getActiveImpersonation())), [])
 
   useEffect(() => {
     const fetchOrgLogo = async () => {
@@ -27,7 +40,23 @@ export function DashboardLayout() {
     fetchOrgLogo()
   }, [])
 
+  const endImpersonation = useCallback(async () => {
+    if (!impersonation) return
+    setEndingImpersonation(true)
+    try {
+      const organizationId = await revokeActiveImpersonation(endImpersonationSession)
+      toast({ title: 'Impersonation ended', description: 'The tenant token has been revoked.' })
+      navigate(organizationId ? `/platform/organizations/${organizationId}` : '/platform')
+    } finally {
+      setEndingImpersonation(false)
+    }
+  }, [impersonation, navigate])
+
   const handleLogout = async () => {
+    if (getActiveImpersonation()) {
+      await endImpersonation()
+      return
+    }
     await logout()
     navigate('/login')
   }
@@ -57,6 +86,10 @@ export function DashboardLayout() {
           onLogout={handleLogout}
           onToggleMobileMenu={toggleMobileMenu}
         />
+
+        {impersonation && (
+          <ImpersonationBanner session={impersonation} ending={endingImpersonation} onEnd={() => void endImpersonation()} />
+        )}
 
         {/* Page Content */}
         <section className="flex-1 px-4 sm:px-6">

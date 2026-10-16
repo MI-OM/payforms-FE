@@ -78,6 +78,7 @@ import { DashboardLayout } from '@/components/layouts/DashboardLayout'
 import { ContactLayout } from '@/components/layouts/ContactLayout'
 import { AuthProvider, useAuth, useRequireAuth, useIsAdmin } from '@/contexts/AuthContext'
 import { ContactAuthProvider } from '@/contexts/ContactAuthContext'
+import PlatformApp from '@/platform/PlatformApp'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const status = useRequireAuth(['ADMIN', 'STAFF'])
@@ -129,6 +130,8 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<PayformsLandingPage />} />
+        {/* Platform Admin console — hidden route with isolated auth/layout (plan §9.2) */}
+        <Route path="/platform/*" element={<PlatformApp />} />
         <Route path="/login" element={<UnifiedLoginScreen />} />
         <Route path="/signup" element={<OrganizationSignUp />} />
         <Route path="/pay/:formId" element={<PublicPaymentPage />} />

@@ -50,9 +50,55 @@ export interface PaystackKeys {
   paystack_webhook_url?: string
 }
 
+/** Real metered usage for the caller's own organization (billing module). */
+export interface PlanUsage {
+  organization_id: string
+  forms_created: number
+  contacts_total: number
+  staff_users_total: number
+  submissions_this_month: number
+  email_sends_this_month: number
+  storage_used_gb: number
+  storage_used_bytes: number
+}
+
+/** Effective limits after merging plan defaults with negotiated overrides. */
+export interface OrganizationEntitlements {
+  organization_id: string
+  plan: string
+  plan_name: string
+  overrides: {
+    contacts_limit: number | null
+    forms_limit: number | null
+    staff_users_limit: number | null
+    monthly_submissions_limit: number | null
+    monthly_email_sends_limit: number | null
+    storage_gb_limit: number | null
+    notes: string | null
+  } | null
+  effective: {
+    soft_limits: Record<string, number>
+    hard_limits: Record<string, number>
+  }
+}
+
 export const organizationService = {
   getOrganization: async (): Promise<Organization> => {
     return apiClient.get('/organization')
+  },
+
+  /**
+   * Tenant-scoped view of this org's effective plan limits (plan defaults +
+   * any platform-negotiated overrides). Same shape as the platform console's
+   * entitlements view, but readable by org admins/staff with their own JWT.
+   */
+  getEntitlements: async (): Promise<OrganizationEntitlements> => {
+    return apiClient.get('/organization/entitlements')
+  },
+
+  /** Real metered usage; the backend rejects ids that aren't the caller's org. */
+  getUsage: async (organizationId: string): Promise<{ usage: PlanUsage }> => {
+    return apiClient.get(`/billing/usage/${organizationId}`)
   },
 
   updateOrganization: async (data: OrganizationUpdateRequest): Promise<Organization> => {
