@@ -963,12 +963,45 @@ function PaymentsSettings() {
           These will allow contacts to make payments offline and admins to confirm them manually.
         </p>
         <div className="space-y-2">
-          {['Cash', 'Bank Transfer', 'POS', 'Cheque'].map((method) => (
-            <div key={method} className="flex items-center justify-between py-2 opacity-50">
-              <p className="text-gray-600">{method}</p>
-              <span className="text-xs text-gray-400">Coming soon</span>
+          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                <Wallet className="h-4 w-4 text-gray-400" />
+              </div>
+              <p className="font-medium text-gray-600">Cash</p>
             </div>
-          ))}
+            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
+          </div>
+          
+          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                <CreditCard className="h-4 w-4 text-gray-400" />
+              </div>
+              <p className="font-medium text-gray-600">Bank Transfer</p>
+            </div>
+            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
+          </div>
+          
+          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                <CreditCard className="h-4 w-4 text-gray-400" />
+              </div>
+              <p className="font-medium text-gray-600">POS Terminal</p>
+            </div>
+            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
+          </div>
+          
+          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                <CreditCard className="h-4 w-4 text-gray-400" />
+              </div>
+              <p className="font-medium text-gray-600">Cheque</p>
+            </div>
+            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
+          </div>
         </div>
       </div>
     </div>
