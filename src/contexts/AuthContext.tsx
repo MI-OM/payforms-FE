@@ -3,6 +3,11 @@ import { authService, type User, type TwoFactorChallengeResponse, type LoginResp
 import { organizationService } from '@/services/organizationService'
 import { clearTokens, getAccessToken, isLockedOut, getLockoutRemainingMs, recordFailedAttempt, getRemainingAttempts, setTokens } from '@/lib/auth'
 import { ApiError } from '@/lib/apiClient'
+import {
+  clearActiveImpersonation,
+  getActiveImpersonation,
+  subscribeImpersonation,
+} from '@/platform/lib/impersonation'
 
 type UserRole = 'ADMIN' | 'STAFF' | 'CONTACT' | null
 
@@ -50,13 +55,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ])
           setUser({ ...userData, organization_name: orgData?.name })
         } catch {
-          clearTokens()
+          if (getActiveImpersonation()) {
+            clearActiveImpersonation()
+          } else {
+            clearTokens()
+          }
           setUser(null)
         }
       }
       setIsLoading(false)
     }
     checkAuth()
+  }, [])
+
+  useEffect(() => {
+    return subscribeImpersonation(() => {
+      const session = getActiveImpersonation()
+      if (!session) {
+        if (!getAccessToken()) {
+          setUser(null)
+        }
+        return
+      }
+
+      setIsLoading(true)
+      void (async () => {
+        try {
+          const [userData, orgData] = await Promise.all([
+            authService.getMe(),
+            organizationService.getOrganization().catch(() => null),
+          ])
+          setUser({ ...userData, organization_name: orgData?.name ?? session.organization_name })
+        } catch {
+          clearActiveImpersonation()
+          setUser(null)
+        } finally {
+          setIsLoading(false)
+        }
+      })()
+    })
   }, [])
 
   useEffect(() => {
@@ -87,7 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!user) return
+    if (!user || getActiveImpersonation()) return
 
     let warningTimeout: number | null = null
     let idleTimeout: number | null = null
@@ -220,6 +257,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const logout = useCallback(async () => {
+    if (getActiveImpersonation()) {
+      clearActiveImpersonation()
+      setUser(null)
+      setError(null)
+      return
+    }
+
     try {
       await authService.logout()
     } finally {

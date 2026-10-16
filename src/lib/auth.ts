@@ -26,11 +26,18 @@ function generateSessionId(): string {
   return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
+import { getActiveImpersonation } from '@/platform/lib/impersonation'
+
 function getStorage(): Storage {
   return sessionStorage
 }
 
 export function getAccessToken(): string | null {
+  const impersonation = getActiveImpersonation()
+  if (impersonation?.access_token) {
+    return impersonation.access_token
+  }
+
   const token = getStorage().getItem(ACCESS_TOKEN_KEY)
   if (!token) return null
   

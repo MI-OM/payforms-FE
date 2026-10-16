@@ -4,7 +4,7 @@ import { Building, Users, Shield, Bell, Palette, CreditCard, Key, Upload, Eye, E
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { organizationService } from '@/services/organizationService'
+import { organizationService, type OrganizationEntitlements, type PlanUsage } from '@/services/organizationService'
 import { authService } from '@/services/authService'
 import { toast } from '@/components/ui/use-toast'
 
@@ -1045,13 +1045,78 @@ function PaymentsSettings() {
 }
 
 function BillingSettings() {
+  const [entitlements, setEntitlements] = useState<OrganizationEntitlements | null>(null)
+  const [usage, setUsage] = useState<PlanUsage | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      try {
+        // Same source of truth as the platform console's entitlements view —
+        // plan defaults merged with any negotiated overrides.
+        const [org, ents] = await Promise.all([
+          organizationService.getOrganization(),
+          organizationService.getEntitlements(),
+        ])
+        if (cancelled) return
+        setEntitlements(ents)
+
+        try {
+          const { usage: orgUsage } = await organizationService.getUsage(org.id)
+          if (!cancelled) setUsage(orgUsage)
+        } catch (error) {
+          console.error('Failed to load usage:', error)
+        }
+      } catch (error) {
+        console.error('Failed to load billing settings:', error)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const hardLimits = entitlements?.effective?.hard_limits ?? {}
+
+  const usageRow = (label: string, used: number, limit: number | undefined) => {
+    const percent = limit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
+    return (
+      <div>
+        <div className="flex justify-between text-sm mb-1">
+          <span className="text-gray-600">{label}</span>
+          <span className="font-medium">
+            {used.toLocaleString()} / {limit !== undefined ? limit.toLocaleString() : 'Unlimited'}
+          </span>
+        </div>
+        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${percent}%` }} />
+        </div>
+      </div>
+    )
+  }
+
+  if (!entitlements) {
+    return (
+      <div className="space-y-6">
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <div className="flex justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          </div>        </div>
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-bold mb-4 text-gray-900">Usage</h3>
+          <p className="text-gray-600">Loading usage data...</p>        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-gray-900">Current Plan</h3>
           <span className="px-3 py-1 bg-blue-100 text-blue-700 text-sm font-medium rounded-full">
-            Pro Plan
+            {entitlements?.plan_name ? `${entitlements.plan_name} Plan` : '...'}
           </span>
         </div>
         <p className="text-gray-600 mb-4">
@@ -1066,39 +1131,17 @@ function BillingSettings() {
       <div className="bg-white rounded-xl p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Usage</h3>
         <div className="space-y-4">
-          <div>
-            <div className="flex justify-between text-sm mb-1">
-              <span className="text-gray-600">Contacts</span>
-              <span className="font-medium">1,248 / 5,000</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full bg-blue-600 rounded-full" style={{ width: '25%' }} />
-            </div>
-          </div>
-          <div>
-            <div className="flex justify-between text-sm mb-1">
-              <span className="text-gray-600">Forms</span>
-              <span className="font-medium">24 / 100</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full bg-blue-600 rounded-full" style={{ width: '24%' }} />
-            </div>
-          </div>
-          <div>
-            <div className="flex justify-between text-sm mb-1">
-              <span className="text-gray-600">Transactions</span>
-              <span className="font-medium">4,820 / Unlimited</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full bg-blue-600 rounded-full" style={{ width: '10%' }} />
-            </div>
-          </div>
+          {usageRow('Contacts', usage?.contacts_total ?? 0, hardLimits.contacts)}
+          {usageRow('Forms', usage?.forms_created ?? 0, hardLimits.forms)}
+          {usageRow('Staff Seats', usage?.staff_users_total ?? 0, hardLimits.staff_users)}
+          {usageRow('Submissions (this month)', usage?.submissions_this_month ?? 0, hardLimits.monthly_submissions)}
+          {usageRow('Emails (this month)', usage?.email_sends_this_month ?? 0, hardLimits.monthly_email_sends)}
+          {usageRow('Storage (GB)', usage?.storage_used_gb ?? 0, hardLimits.storage_gb)}
         </div>
       </div>
     </div>
   )
 }
-
 export function OrganizationSettings() {
   const [activeTab, setActiveTab] = useState('general')
 
