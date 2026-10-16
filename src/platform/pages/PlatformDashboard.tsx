@@ -146,7 +146,7 @@ export function PlatformDashboard() {
         listUsers({ page: 1, limit: 1, role: 'STAFF' }),
         listUsers({ page: 1, limit: 1, status: 'active' }),
         listAuditLogs({ page: 1, limit: 10 }),
-        listImpersonationSessions({ page: 1, limit: 5, status: 'ACTIVE' }),
+        listImpersonationSessions({ page: 1, limit: 5, status: 'active' }),
         listNotifications({ page: 1, limit: 3 }),
       ])
 
