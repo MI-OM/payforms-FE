@@ -922,87 +922,166 @@ function SecuritySettings() {
 }
 
 function PaymentsSettings() {
+  const [loading, setLoading] = useState(true)
+  const [settings, setSettings] = useState({
+    partial_payment_limit: null as number | null,
+    enabled_payment_methods: ['ONLINE'] as ('ONLINE' | 'CASH' | 'BANK_TRANSFER' | 'POS' | 'CHEQUE')[],
+  })
+  const [isSaving, setIsSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const fetchSettings = useCallback(async () => {
+    setLoading(true)
+    try {
+      const org = await organizationService.getSettings()
+      setSettings({
+        partial_payment_limit: org.partial_payment_limit ?? null,
+        enabled_payment_methods: org.enabled_payment_methods && org.enabled_payment_methods.length > 0 
+          ? org.enabled_payment_methods 
+          : ['ONLINE'],
+      })
+    } catch (err) {
+      console.error('Failed to load settings', err)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchSettings()
+  }, [fetchSettings])
+
+  const handleSave = async () => {
+    if (settings.enabled_payment_methods.length === 0) {
+      toast({ 
+        title: 'Error', 
+        description: 'At least one payment method must be enabled', 
+        variant: 'destructive' 
+      })
+      return
+    }
+
+    setIsSaving(true)
+    try {
+      // Convert null to undefined for API compatibility
+      const settingsPayload = {
+        ...settings,
+        partial_payment_limit: settings.partial_payment_limit ?? undefined
+      }
+      await organizationService.updateSettings(settingsPayload)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+      toast({ title: 'Success', description: 'Payment settings saved successfully' })
+    } catch (err: any) {
+      const description = err?.message || 'Failed to save payment settings'
+      toast({ title: 'Error', description, variant: 'destructive' })
+      console.error(err)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-        <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
+        <AlertCircle className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
         <div>
-          <p className="font-medium text-amber-900">Payment Settings - Coming Soon</p>
-          <p className="text-sm text-amber-700 mt-1">
-            Advanced payment method configuration and partial payment limits will be available soon. 
-            Currently, online payments via Paystack are enabled by default.
+          <p className="font-medium text-blue-900">Payment Methods Configuration</p>
+          <p className="text-sm text-blue-700 mt-1">
+            Configure which payment methods your contacts can use during checkout. Offline methods create pending 
+            payments that require manual confirmation by your staff.
           </p>
         </div>
       </div>
 
       <div className="bg-white rounded-xl p-6 shadow-sm">
-        <h3 className="font-bold mb-4 text-gray-900">Current Payment Configuration</h3>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between py-2">
-            <div>
-              <p className="font-medium text-gray-900">Online Payments (Paystack)</p>
-              <p className="text-sm text-gray-500">Accept card payments and bank transfers via Paystack</p>
-            </div>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium">
-              <Check className="h-4 w-4" />
-              Enabled
-            </span>
-          </div>
-          <div className="border-t pt-3">
-            <p className="text-xs text-gray-500">
-              To configure your Paystack integration, go to <strong>Integrations</strong> tab and add your API keys.
-            </p>
-          </div>
+        <h3 className="font-bold mb-4 text-gray-900">Partial Payments</h3>
+        <p className="text-sm text-gray-500 mb-4">
+          Set a minimum amount required for partial payments. Leave empty to require full payment only.
+        </p>
+        <div className="space-y-2">
+          <Label className="text-gray-700">Minimum Partial Payment Amount (₦)</Label>
+          <Input 
+            type="number"
+            min="0"
+            step="0.01"
+            value={settings.partial_payment_limit ?? ''}
+            onChange={(e) => setSettings({
+              ...settings, 
+              partial_payment_limit: e.target.value ? parseFloat(e.target.value) : null
+            })}
+            placeholder="Leave empty to disable partial payments"
+            className="w-64"
+          />
+          <p className="text-xs text-gray-500">
+            If set, contacts must pay at least this amount as their first payment. Leave empty to require full payment.
+          </p>
         </div>
       </div>
 
       <div className="bg-white rounded-xl p-6 shadow-sm">
-        <h3 className="font-bold mb-4 text-gray-900">Offline Payment Methods</h3>
+        <h3 className="font-bold mb-4 text-gray-900">Enabled Payment Methods</h3>
         <p className="text-sm text-gray-500 mb-4">
-          Cash, Bank Transfer, POS, and Cheque options will be available in a future update. 
-          These will allow contacts to make payments offline and admins to confirm them manually.
+          Select which payment methods your contacts can use during checkout.
         </p>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-                <Wallet className="h-4 w-4 text-gray-400" />
-              </div>
-              <p className="font-medium text-gray-600">Cash</p>
+        <div className="space-y-3">
+          {(['ONLINE', 'CASH', 'BANK_TRANSFER', 'POS', 'CHEQUE'] as const).map((method) => (
+            <div key={method} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <input
+                type="checkbox"
+                id={`payment-method-${method}`}
+                checked={settings.enabled_payment_methods?.includes(method) ?? false}
+                onChange={(e) => {
+                  const current = settings.enabled_payment_methods || ['ONLINE']
+                  const updated = e.target.checked
+                    ? [...current, method]
+                    : current.filter(m => m !== method)
+                  setSettings({
+                    ...settings,
+                    enabled_payment_methods: updated.length > 0 ? updated : ['ONLINE']
+                  })
+                }}
+                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <label htmlFor={`payment-method-${method}`} className="flex-1 cursor-pointer">
+                <p className="font-medium text-gray-900">
+                  {method === 'ONLINE' ? '💳 Online Payment (Paystack)' : 
+                   method === 'CASH' ? '💵 Cash Payment' :
+                   method === 'BANK_TRANSFER' ? '🏦 Bank Transfer' : 
+                   method === 'POS' ? '💳 POS Terminal' : 
+                   '📝 Cheque'}
+                </p>
+                <p className="text-sm text-gray-500">
+                  {method === 'ONLINE' ? 'Card payments and bank transfers processed through Paystack' :
+                   method === 'CASH' ? 'Cash payments confirmed manually by staff' :
+                   method === 'BANK_TRANSFER' ? 'Direct bank transfers confirmed manually by staff' :
+                   method === 'POS' ? 'Point of sale terminal payments confirmed manually' :
+                   'Cheque payments confirmed manually by staff'}
+                </p>
+              </label>
             </div>
-            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
-          </div>
-          
-          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-                <CreditCard className="h-4 w-4 text-gray-400" />
-              </div>
-              <p className="font-medium text-gray-600">Bank Transfer</p>
-            </div>
-            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
-          </div>
-          
-          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-                <CreditCard className="h-4 w-4 text-gray-400" />
-              </div>
-              <p className="font-medium text-gray-600">POS Terminal</p>
-            </div>
-            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
-          </div>
-          
-          <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg opacity-60">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-                <CreditCard className="h-4 w-4 text-gray-400" />
-              </div>
-              <p className="font-medium text-gray-600">Cheque</p>
-            </div>
-            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
-          </div>
+          ))}
         </div>
+      </div>
+
+      <div className="flex justify-end items-center gap-3">
+        {saved && (
+          <span className="flex items-center gap-1 text-green-600 text-sm">
+            <Check className="h-4 w-4" />
+            Settings saved
+          </span>
+        )}
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving ? 'Saving...' : 'Save Payment Settings'}
+        </Button>
       </div>
     </div>
   )
