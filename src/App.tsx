@@ -24,6 +24,8 @@ import { EditContactView } from '@/pages/ContactAndFormsPages'
 import { ContactProfileManagement } from '@/pages/ContactProfileManagement'
 import { ContactsGroupsManagement } from '@/pages/GroupsManagement'
 import { GroupEditorView } from '@/pages/GroupsManagement'
+import { GroupPaymentsPage } from '@/pages/GroupPaymentsPage'
+import { GroupPayCheckoutPage } from '@/pages/GroupPayCheckoutPage'
 import { SubgroupManagementView } from '@/pages/GroupsManagement'
 import { MoveContactToGroupView } from '@/pages/MoveContact'
 import { MoveContactSuccessFailureStates } from '@/pages/MoveContact'
@@ -148,6 +150,7 @@ function App() {
         
         {/* QR Code Public Routes */}
         <Route path="/qr/:token" element={<PublicQrPaymentPage />} />
+        <Route path="/group-pay/:reference" element={<GroupPayCheckoutPage />} />
         
         {/* Email Verification */}
         <Route path="/email/verified" element={<EmailVerifiedSuccess />} />
@@ -252,6 +255,7 @@ function App() {
           <Route path="/groups/tree" element={<GroupTreeView />} />
           <Route path="/groups/new" element={<GroupEditorView />} />
           <Route path="/groups/:id" element={<GroupEditorView />} />
+          <Route path="/groups/:id/payments" element={<GroupPaymentsPage />} />
           <Route path="/groups/:id/subgroups" element={<SubgroupManagementView />} />
           <Route path="/groups/:id/contacts" element={<GroupContactsManagement />} />
           

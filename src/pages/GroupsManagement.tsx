@@ -225,7 +225,12 @@ export function GroupEditorView() {
               </p>
             </div>
           </div>
-          {id && <Button variant="secondary" onClick={handleDelete}>Delete Group</Button>}
+          {id && (
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => navigate(`/groups/${id}/payments`)}>Payments</Button>
+              <Button variant="secondary" onClick={handleDelete}>Delete Group</Button>
+            </div>
+          )}
         </div>
 
         <div className="bg-white rounded-xl p-8 mb-6 shadow-sm">
