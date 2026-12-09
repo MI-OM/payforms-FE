@@ -211,17 +211,27 @@ function IntegrationsSettings() {
     paystack_secret_key: '',
     paystack_webhook_url: '',
   })
+  const [secretConfigured, setSecretConfigured] = useState(false)
+  const [keyMode, setKeyMode] = useState<'test' | 'live' | null>(null)
   const [showSecret, setShowSecret] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle')
+  const [testMessage, setTestMessage] = useState('')
 
   const fetchOrg = useCallback(async () => {
     setLoading(true)
     try {
-      const org = await organizationService.getOrganization()
+      const status = await organizationService.getIntegrations()
+      setKeys({
+        paystack_public_key: status.paystack.public_key ?? '',
+        paystack_secret_key: '',
+        paystack_webhook_url: status.paystack.webhook_url ?? '',
+      })
+      setSecretConfigured(status.paystack.configured)
+      setKeyMode(status.paystack.mode)
     } catch (err) {
-      console.error('Failed to load organization', err)
+      console.error('Failed to load integration status', err)
     } finally {
       setLoading(false)
     }
@@ -236,9 +246,13 @@ function IntegrationsSettings() {
     try {
       await organizationService.updateKeys({
         paystack_public_key: keys.paystack_public_key,
-        paystack_secret_key: keys.paystack_secret_key,
+        // Only send the secret when the admin typed a new one — blank means
+        // "keep the stored key".
+        paystack_secret_key: keys.paystack_secret_key || undefined,
         paystack_webhook_url: keys.paystack_webhook_url,
       })
+      setSecretConfigured(prev => prev || Boolean(keys.paystack_secret_key))
+      setKeys(prev => ({ ...prev, paystack_secret_key: '' }))
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
       toast({ title: 'Success', description: 'Keys saved successfully' })
@@ -252,8 +266,15 @@ function IntegrationsSettings() {
 
   const handleTestConnection = async () => {
     setTestStatus('testing')
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    setTestStatus(Math.random() > 0.3 ? 'success' : 'error')
+    setTestMessage('')
+    try {
+      const result = await organizationService.testPaystackConnection()
+      setTestStatus(result.success ? 'success' : 'error')
+      setTestMessage(result.message)
+    } catch (err: any) {
+      setTestStatus('error')
+      setTestMessage(err?.message || 'Connection test failed')
+    }
   }
 
   return (
@@ -269,7 +290,24 @@ function IntegrationsSettings() {
       </div>
 
       <div className="bg-white rounded-xl p-6 shadow-sm">
-        <h3 className="font-bold mb-4 text-gray-900">API Keys</h3>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-gray-900">API Keys</h3>
+          {secretConfigured ? (
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+              keyMode === 'test'
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-green-100 text-green-800'
+            }`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${keyMode === 'test' ? 'bg-amber-500' : 'bg-green-500'}`} />
+              {keyMode === 'test' ? 'Test mode' : 'Live mode'} · Secret key saved
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+              <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+              Not configured
+            </span>
+          )}
+        </div>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label className="text-gray-700">Public Key</Label>
@@ -287,7 +325,7 @@ function IntegrationsSettings() {
                 type={showSecret ? 'text' : 'password'}
                 value={keys.paystack_secret_key}
                 onChange={(e) => setKeys({...keys, paystack_secret_key: e.target.value})}
-                placeholder="sk_live_xxxxxxxxxxxxxx"
+                placeholder={secretConfigured ? '••••••••••••  (saved — enter a new key to replace)' : 'sk_live_xxxxxxxxxxxxxx'}
                 className="pr-10"
               />
               <button
@@ -299,6 +337,9 @@ function IntegrationsSettings() {
               </button>
             </div>
             <p className="text-xs text-gray-500">Keep your secret key secure. Never expose it in client-side code.</p>
+            {secretConfigured && (
+              <p className="text-xs text-green-600">A secret key is already saved. Leave this field blank to keep it.</p>
+            )}
           </div>
         </div>
       </div>
@@ -331,10 +372,10 @@ function IntegrationsSettings() {
             <h3 className="font-bold text-gray-900">Test Connection</h3>
             <p className="text-sm text-gray-500">Verify your API keys are working correctly</p>
           </div>
-          <Button 
-            variant="secondary" 
+          <Button
+            variant="secondary"
             onClick={handleTestConnection}
-            disabled={testStatus === 'testing' || !keys.paystack_public_key || !keys.paystack_secret_key}
+            disabled={testStatus === 'testing' || (!keys.paystack_public_key && !secretConfigured)}
           >
             {testStatus === 'testing' ? (
               <span className="flex items-center gap-2">
@@ -356,6 +397,11 @@ function IntegrationsSettings() {
             )}
           </Button>
         </div>
+        {testMessage && (
+          <p className={`mt-3 text-sm ${testStatus === 'success' ? 'text-green-600' : 'text-red-600'}`}>
+            {testMessage}
+          </p>
+        )}
       </div>
 
       <div className="flex justify-end items-center gap-3">

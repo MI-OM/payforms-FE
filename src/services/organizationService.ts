@@ -50,6 +50,16 @@ export interface PaystackKeys {
   paystack_webhook_url?: string
 }
 
+/** Non-secret Paystack configuration status from GET /organization/integrations. */
+export interface IntegrationStatus {
+  paystack: {
+    configured: boolean
+    public_key: string | null
+    webhook_url: string | null
+    mode: 'test' | 'live' | null
+  }
+}
+
 /** Real metered usage for the caller's own organization (billing module). */
 export interface PlanUsage {
   organization_id: string
@@ -115,6 +125,14 @@ export const organizationService = {
 
   updateKeys: async (data: PaystackKeys): Promise<{ message: string }> => {
     return apiClient.patch('/organization/keys', data)
+  },
+
+  getIntegrations: async (): Promise<IntegrationStatus> => {
+    return apiClient.get('/organization/integrations')
+  },
+
+  testPaystackConnection: async (): Promise<{ success: boolean; message: string }> => {
+    return apiClient.post('/organization/paystack/test', {})
   },
 
   uploadLogo: async (logoUrl: string): Promise<{ message: string }> => {
