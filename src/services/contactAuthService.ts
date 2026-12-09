@@ -340,6 +340,31 @@ export const contactAuthService = {
       throw new Error(errorData.message || errorData.error || `Request failed: ${response.status}`)
     }
   },
+
+  // 2FA methods for contact authentication
+  getTwoFactorStatus: async (): Promise<{ enabled: boolean; recovery_codes_remaining: number }> => {
+    return contactApi.get('/contact-auth/2fa/status')
+  },
+
+  setupTwoFactor: async (): Promise<{ qr_code_url: string; manual_entry_key: string; message: string }> => {
+    return contactApi.post('/contact-auth/2fa/setup', {})
+  },
+
+  verifyTwoFactorSetup: async (code: string): Promise<{ message: string; recovery_codes: string[] }> => {
+    return contactApi.post('/contact-auth/2fa/setup/verify', { code })
+  },
+
+  disableTwoFactor: async (): Promise<{ message: string }> => {
+    return contactApi.post('/contact-auth/2fa/disable', {})
+  },
+
+  getTwoFactorRecoveryCodes: async (): Promise<{ recovery_codes: string[]; remaining: number; warning: string | null }> => {
+    return contactApi.get('/contact-auth/2fa/recovery-codes')
+  },
+
+  regenerateTwoFactorRecoveryCodes: async (code: string): Promise<{ message: string; recovery_codes: string[] }> => {
+    return contactApi.post('/contact-auth/2fa/recovery-codes/regenerate', { code })
+  },
 }
 
 export interface Form {

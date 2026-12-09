@@ -44,11 +44,20 @@ import { InviteStaffSuccessState } from '@/pages/InviteStaff'
 import { InviteStaffErrorState } from '@/pages/InviteStaff'
 import { AcceptInvite, PasswordResetRequest, PasswordResetConfirm } from '@/pages/AuthPages'
 import { ContactLoginPage, ContactSetPassword, ContactResetPasswordRequest, ContactResetPasswordConfirm, ContactDashboard } from '@/pages/ContactAuthPages'
+import { ContactTwoFactorAuthPage } from '@/pages/ContactTwoFactorAuthPage'
 import { ContactFormsPage } from '@/pages/ContactFormsPage'
 import { ContactTransactionsPage } from '@/pages/ContactTransactionsPage'
 import { ContactPaymentDetailPage } from '@/pages/ContactPaymentDetailPage'
 import { ContactProfilePage } from '@/pages/ContactProfilePage'
 import { ContactNotificationsPage } from '@/pages/ContactNotificationsPage'
+import { ContactQrCodePage } from '@/pages/ContactQrCodePage'
+import { QrCodeScanAuditPage } from '@/pages/QrCodeScanAuditPage'
+import { PublicQrPaymentPage } from '@/pages/PublicQrPaymentPage'
+import { ImportTemplateManagement } from '@/pages/ImportTemplateManagement'
+import { ImportTemplateEditor } from '@/pages/ImportTemplateEditor'
+import { WebhookManagementPage } from '@/pages/WebhookManagementPage'
+import { WebhookEditor } from '@/pages/WebhookEditor'
+import { WebhookDeliveryViewer } from '@/pages/WebhookDeliveryViewer'
 import { ReportsAnalytics } from '@/pages/ReportsAnalytics'
 import { OrganizationSettings } from '@/pages/OrganizationSettings'
 import { FormFieldsManagement, FormDeleteConfirmation } from '@/pages/FormScreens'
@@ -137,6 +146,9 @@ function App() {
         <Route path="/pay/:formId" element={<PublicPaymentPage />} />
         <Route path="/pay/:formId/checkout" element={<ConfirmPaymentCheckout />} />
         
+        {/* QR Code Public Routes */}
+        <Route path="/qr/:token" element={<PublicQrPaymentPage />} />
+        
         {/* Email Verification */}
         <Route path="/email/verified" element={<EmailVerifiedSuccess />} />
         <Route path="/email/verified/view" element={<EmailVerifiedSuccessView />} />
@@ -180,6 +192,7 @@ function App() {
             <Route path="/contact/payment/:id" element={<ContactPaymentDetailPage />} />
             <Route path="/contact/profile" element={<ContactProfilePage />} />
             <Route path="/contact/notifications" element={<ContactNotificationsPage />} />
+            <Route path="/contact/2fa" element={<ContactTwoFactorAuthPage />} />
           </Route>
         </Route>
         
@@ -229,6 +242,8 @@ function App() {
           <Route path="/contacts/move" element={<MoveContactToGroupView />} />
           <Route path="/contacts/:id/groups" element={<AssignGroupsToContact />} />
           <Route path="/contacts/:id/delete" element={<DeleteContactConfirmationModal />} />
+          <Route path="/contacts/:id/qr" element={<ContactQrCodePage />} />
+          <Route path="/contacts/:id/qr/scans" element={<QrCodeScanAuditPage />} />
           <Route path="/contacts/reminder" element={<SendReminderPage />} />
           <Route path="/groups/reminder" element={<SendGroupReminderPage />} />
           
@@ -273,10 +288,17 @@ function App() {
           {/* Settings - Admin only */}
           <Route path="/settings" element={<AdminOnlyRoute><OrganizationSettings /></AdminOnlyRoute>} />
           <Route path="/settings/2fa" element={<AdminOnlyRoute><TwoFactorSettings /></AdminOnlyRoute>} />
-          <Route path="/settings/webhooks" element={<AdminOnlyRoute><WebhookManagement /></AdminOnlyRoute>} />
+          <Route path="/settings/webhooks" element={<AdminOnlyRoute><WebhookManagementPage /></AdminOnlyRoute>} />
+          <Route path="/settings/webhooks/new" element={<AdminOnlyRoute><WebhookEditor /></AdminOnlyRoute>} />
+          <Route path="/settings/webhooks/:webhookId/edit" element={<AdminOnlyRoute><WebhookEditor /></AdminOnlyRoute>} />
           <Route path="/settings/webhooks/:id/logs" element={<AdminOnlyRoute><WebhookLogs /></AdminOnlyRoute>} />
+          <Route path="/settings/webhooks/:id/deliveries" element={<AdminOnlyRoute><WebhookDeliveryViewer /></AdminOnlyRoute>} />
+          <Route path="/settings/import-templates" element={<AdminOnlyRoute><ImportTemplateManagement /></AdminOnlyRoute>} />
+          <Route path="/settings/import-templates/new" element={<AdminOnlyRoute><ImportTemplateEditor /></AdminOnlyRoute>} />
+          <Route path="/settings/import-templates/:templateId/edit" element={<AdminOnlyRoute><ImportTemplateEditor /></AdminOnlyRoute>} />
           <Route path="/settings/notifications/scheduled" element={<AdminOnlyRoute><ScheduledNotifications /></AdminOnlyRoute>} />
           <Route path="/settings/notifications/history" element={<AdminOnlyRoute><NotificationHistory /></AdminOnlyRoute>} />
+          <Route path="/settings/widgets/:id" element={<AdminOnlyRoute><WidgetConfiguration /></AdminOnlyRoute>} />
           <Route path="/profile" element={<AdminOnlyRoute><AdminProfileManagement /></AdminOnlyRoute>} />
           
           {/* Team - Admin only */}

@@ -18,6 +18,8 @@ export function ContactLoginPage() {
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [subdomain, setSubdomain] = useState(getAutoDetectedSubdomain())
+  const [twoFactorRequired, setTwoFactorRequired] = useState(false)
+  const [twoFactorCode, setTwoFactorCode] = useState('')
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -56,6 +58,105 @@ export function ContactLoginPage() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (twoFactorRequired) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 relative overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400/20 rounded-full blur-3xl"></div>
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400/20 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-300/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div className="relative z-10 w-full max-w-md px-6">
+          <div className="text-center mb-8">
+            <div className="flex justify-center mb-4">
+              <Logo size="lg" logoUrl={getStoredOrgLogo()} />
+            </div>
+            <p className="text-sm text-slate-500">Two-Factor Authentication</p>
+          </div>
+
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl p-8 shadow-xl shadow-slate-200/50 border border-white/50">
+            <h2 className="text-lg font-bold text-slate-900 mb-2">Enter Your Authentication Code</h2>
+            <p className="text-sm text-slate-600 mb-6">Enter the 6-digit code from your authenticator app</p>
+
+            {error && (
+              <div className="p-4 bg-red-50 border border-red-100 rounded-xl mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <p className="text-sm text-red-700">{error}</p>
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={async (e) => {
+              e.preventDefault()
+              if (!twoFactorCode || twoFactorCode.length < 6) {
+                setError('Please enter a valid 6-digit code')
+                return
+              }
+              setIsLoading(true)
+              try {
+                // TODO: Implement contact 2FA verification endpoint
+                // await contactAuthService.verify2FA(twoFactorCode)
+                navigate(redirectUrl, { replace: true })
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'Invalid authentication code')
+              } finally {
+                setIsLoading(false)
+              }
+            }} className="space-y-4">
+              <div>
+                <input
+                  type="text"
+                  value={twoFactorCode}
+                  onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="000000"
+                  className="w-full px-4 py-3.5 text-center text-2xl tracking-widest font-mono bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading || twoFactorCode.length < 6}
+                className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold text-sm tracking-wide shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 active:scale-[0.98] transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Verifying...</span>
+                  </>
+                ) : (
+                  'Verify'
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setTwoFactorRequired(false)
+                  setTwoFactorCode('')
+                  setError('')
+                }}
+                className="w-full py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+              >
+                Back to Login
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (

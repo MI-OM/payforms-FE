@@ -403,6 +403,33 @@ export function ContactProfilePage() {
             </div>
           </div>
         )}
+
+        <div className="p-6 bg-slate-50 border-t border-gray-100">
+          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <Shield className="w-5 h-5 text-gray-400" />
+            Security
+          </h3>
+          <p className="text-sm text-gray-500 mb-4">
+            Protect your account with two-factor authentication
+          </p>
+          <button
+            onClick={() => navigate('/contact/2fa')}
+            className="px-6 py-2.5 bg-blue-100 text-blue-700 rounded-lg font-medium hover:bg-blue-200 transition-colors flex items-center gap-2"
+          >
+            <Shield className="w-4 h-4" />
+            Manage 2FA
+          </button>
+        </div>
+
+        <div className="p-6 bg-gray-50 border-t border-gray-100 flex gap-3">
+          <button
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="px-6 py-2.5 bg-red-100 text-red-700 rounded-lg font-medium hover:bg-red-200 transition-colors disabled:opacity-50"
+          >
+            {isLoggingOut ? 'Logging out...' : 'Logout'}
+          </button>
+        </div>
       </div>
     </div>
   )
