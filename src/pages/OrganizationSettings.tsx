@@ -1251,21 +1251,21 @@ export function OrganizationSettings() {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 md:flex-row md:gap-8">
-      <div className="min-w-0 md:w-64 md:shrink-0">
-        <h2 className="mb-3 text-lg font-bold text-gray-900 md:mb-6">Settings</h2>
-        <nav aria-label="Settings sections" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:block md:space-y-1 md:overflow-visible md:px-0 md:pb-0">
+    <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:gap-8">
+      <div className="min-w-0 lg:w-64 lg:shrink-0">
+        <h2 className="mb-3 text-lg font-bold text-gray-900 lg:mb-6">Settings</h2>
+        <nav aria-label="Settings sections" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors md:w-full md:gap-3 md:text-base ${
+              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors lg:w-full lg:gap-3 lg:text-base ${
                 activeTab === tab.id
                   ? 'bg-blue-50 text-blue-600 font-bold'
                   : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
               }`}
             >
-              <tab.icon className="h-4 w-4 shrink-0 md:h-5 md:w-5" />
+              <tab.icon className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" />
               {tab.label}
             </button>
           ))}
