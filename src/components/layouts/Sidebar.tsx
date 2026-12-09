@@ -97,14 +97,6 @@ export function Sidebar({
         collapsed ? "w-20" : "w-64",
         mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}>
-        {/* Close Button for Mobile */}
-        <button
-          onClick={onCloseMobileMenu}
-          className="lg:hidden absolute top-4 right-4 p-1 text-slate-500 hover:text-slate-900 z-10"
-        >
-          <MaterialIcon name="close" />
-        </button>
-
         {/* Logo */}
         <div className="flex items-center gap-3 px-4 pt-4 pb-6 border-b border-slate-100 shrink-0">
           {organizationLogo ? (
@@ -128,28 +120,20 @@ export function Sidebar({
               </p>
             </div>
           )}
-          {/* Collapse Button */}
+          {/* One control closes the mobile drawer and collapses the desktop sidebar. */}
           <button
-            onClick={onToggleCollapse}
+            onClick={() => {
+              if (mobileMenuOpen) onCloseMobileMenu?.()
+              else onToggleCollapse?.()
+            }}
             className="ml-auto p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={mobileMenuOpen ? "Close menu" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={mobileMenuOpen ? "Close menu" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            <MaterialIcon 
-              name={collapsed ? "chevron_right" : "chevron_left"} 
-              className="text-xl" 
-            />
+            <span className="lg:hidden"><MaterialIcon name="close" className="text-xl" /></span>
+            <span className="hidden lg:inline"><MaterialIcon name={collapsed ? "chevron_right" : "chevron_left"} className="text-xl" /></span>
           </button>
         </div>
-
-        {/* Collapse Toggle */}
-        <button
-          onClick={onToggleCollapse}
-          className="absolute top-1/2 -translate-y-1/2 -right-3 w-8 h-8 bg-blue-600 border-4 border-white rounded-full items-center justify-center text-white hover:bg-blue-700 hover:shadow-lg transition-all z-50 shadow-md"
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          style={{ display: 'flex' }}
-        >
-          <MaterialIcon name={collapsed ? "chevron_right" : "chevron_left"} className="text-base" />
-        </button>
 
         {/* Scrollable Navigation */}
         <nav className="flex-1 overflow-y-auto p-4 space-y-1">
