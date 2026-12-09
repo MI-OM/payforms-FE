@@ -137,7 +137,7 @@ function GeneralSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Organization Information</h3>
         <div className="space-y-4">
           <div className="space-y-2">
@@ -289,8 +289,8 @@ function IntegrationsSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold text-gray-900">API Keys</h3>
           {secretConfigured ? (
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
@@ -344,7 +344,7 @@ function IntegrationsSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Webhook URL</h3>
         <div className="space-y-3">
           <div className="space-y-2">
@@ -357,7 +357,7 @@ function IntegrationsSettings() {
             />
             <p className="text-xs text-gray-500">Optional: Custom webhook URL for Paystack events</p>
           </div>
-          <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg font-mono text-sm text-gray-600">
+          <div className="flex items-center gap-2 break-all p-3 bg-gray-50 rounded-lg font-mono text-xs text-gray-600 sm:text-sm">
             {import.meta.env.VITE_API_URL}/webhooks/paystack
           </div>
           <p className="text-xs text-gray-500">
@@ -366,8 +366,8 @@ function IntegrationsSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
-        <div className="flex items-center justify-between">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-bold text-gray-900">Test Connection</h3>
             <p className="text-sm text-gray-500">Verify your API keys are working correctly</p>
@@ -521,7 +521,7 @@ function AppearanceSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Organization Logo</h3>
         <p className="text-sm text-gray-500 mb-4">
           Upload your organization's logo. This will appear on payment receipts and email notifications.
@@ -569,9 +569,9 @@ function AppearanceSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Logo Preview</h3>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
           <div className="p-4 bg-gray-50 rounded-xl">
             <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center">
               {logoPreview ? (
@@ -598,7 +598,7 @@ function AppearanceSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Logo URL</h3>
         <p className="text-sm text-gray-500 mb-4">
           Alternatively, enter a URL to your logo image.
@@ -689,10 +689,10 @@ function NotificationsSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Payment Notifications</h3>
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium text-gray-900">Submission Confirmations</p>
               <p className="text-sm text-gray-500">Get notified when a form is submitted</p>
@@ -702,7 +702,7 @@ function NotificationsSettings() {
               onChange={(checked) => setSettings({...settings, notify_submission_confirmation: checked})}
             />
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium text-gray-900">Payment Confirmations</p>
               <p className="text-sm text-gray-500">Get notified when a payment is successful</p>
@@ -712,7 +712,7 @@ function NotificationsSettings() {
               onChange={(checked) => setSettings({...settings, notify_payment_confirmation: checked})}
             />
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium text-gray-900">Payment Failures</p>
               <p className="text-sm text-gray-500">Get notified when a payment fails</p>
@@ -725,10 +725,10 @@ function NotificationsSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Contact Login</h3>
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium text-gray-900">Require Contact Login</p>
               <p className="text-sm text-gray-500">Contacts must log in to access payment forms</p>
@@ -761,7 +761,7 @@ function TeamSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-bold text-gray-900">Team Members</h3>
           <p className="text-sm text-gray-500">Manage your organization team</p>
@@ -773,10 +773,10 @@ function TeamSettings() {
         <table className="w-full">
           <thead className="bg-gray-50 border-b">
             <tr>
-              <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Name</th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Role</th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
-              <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th className="px-3 py-3 text-left text-xs font-medium uppercase text-gray-500 sm:px-6">Name</th>
+              <th className="px-3 py-3 text-left text-xs font-medium uppercase text-gray-500 sm:px-6">Role</th>
+              <th className="px-3 py-3 text-left text-xs font-medium uppercase text-gray-500 sm:px-6">Status</th>
+              <th className="px-3 py-3 text-right text-xs font-medium uppercase text-gray-500 sm:px-6">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -855,9 +855,9 @@ function SecuritySettings() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Two-Factor Authentication</h3>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-medium text-gray-900">Enable 2FA</p>
             <p className="text-sm text-gray-500">Add an extra layer of security to your account</p>
@@ -873,9 +873,9 @@ function SecuritySettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Password</h3>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-medium text-gray-900">Change Password</p>
             <p className="text-sm text-gray-500">Update your account password</p>
@@ -886,8 +886,8 @@ function SecuritySettings() {
 
       {/* Password Change Modal */}
       {showPasswordModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl bg-white p-4 sm:p-6">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-lg">Change Password</h3>
               <button onClick={() => setShowPasswordModal(false)} className="text-gray-400 hover:text-gray-600">
@@ -946,10 +946,10 @@ function SecuritySettings() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Sessions</h3>
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium text-gray-900">Current Session</p>
               <p className="text-sm text-gray-500">Chrome on macOS • 192.168.1.1</p>
@@ -1048,7 +1048,7 @@ function PaymentsSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Partial Payments</h3>
         <p className="text-sm text-gray-500 mb-4">
           Set a minimum amount required for partial payments. Leave empty to require full payment only.
@@ -1065,7 +1065,7 @@ function PaymentsSettings() {
               partial_payment_limit: e.target.value ? parseFloat(e.target.value) : null
             })}
             placeholder="Leave empty to disable partial payments"
-            className="w-64"
+            className="w-full sm:max-w-xs"
           />
           <p className="text-xs text-gray-500">
             If set, contacts must pay at least this amount as their first payment. Leave empty to require full payment.
@@ -1073,7 +1073,7 @@ function PaymentsSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Enabled Payment Methods</h3>
         <p className="text-sm text-gray-500 mb-4">
           Select which payment methods your contacts can use during checkout.
@@ -1188,12 +1188,12 @@ function BillingSettings() {
   if (!entitlements) {
     return (
       <div className="space-y-6">
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
           <div className="flex justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
           </div>
         </div>
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
           <h3 className="font-bold mb-4 text-gray-900">Usage</h3>
           <p className="text-gray-600">Loading usage data...</p>
         </div>
@@ -1203,8 +1203,8 @@ function BillingSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold text-gray-900">Current Plan</h3>
           <span className="px-3 py-1 bg-blue-100 text-blue-700 text-sm font-medium rounded-full">
             {entitlements?.plan_name ? `${entitlements.plan_name} Plan` : '...'}
@@ -1219,7 +1219,7 @@ function BillingSettings() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Usage</h3>
         <div className="space-y-4">
           {usageRow('Contacts', usage?.contacts_total ?? 0, hardLimits.contacts)}
@@ -1251,30 +1251,30 @@ export function OrganizationSettings() {
   }
 
   return (
-    <div className="flex gap-8">
-      <div className="w-64 shrink-0">
-        <h2 className="text-lg font-bold mb-6 text-gray-900">Settings</h2>
-        <nav className="space-y-1">
+    <div className="flex min-w-0 flex-col gap-5 md:flex-row md:gap-8">
+      <div className="min-w-0 md:w-64 md:shrink-0">
+        <h2 className="mb-3 text-lg font-bold text-gray-900 md:mb-6">Settings</h2>
+        <nav aria-label="Settings sections" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:block md:space-y-1 md:overflow-visible md:px-0 md:pb-0">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors md:w-full md:gap-3 md:text-base ${
                 activeTab === tab.id
                   ? 'bg-blue-50 text-blue-600 font-bold'
                   : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
               }`}
             >
-              <tab.icon className="h-5 w-5" />
+              <tab.icon className="h-4 w-4 shrink-0 md:h-5 md:w-5" />
               {tab.label}
             </button>
           ))}
         </nav>
       </div>
 
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="max-w-3xl">
-          <h1 className="text-2xl font-extrabold tracking-tight mb-6 text-gray-900 capitalize">
+          <h1 className="mb-4 text-xl font-extrabold tracking-tight text-gray-900 capitalize sm:mb-6 sm:text-2xl">
             {activeTab === 'integrations' ? 'Integrations & Keys' : activeTab} Settings
           </h1>
           {renderTabContent()}
