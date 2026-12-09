@@ -414,11 +414,11 @@ export function UnifiedLoginScreen() {
         </div>
 
         <div className="mt-8 flex justify-center gap-4 text-xs text-slate-400">
-          <a href="#" className="hover:text-slate-600 transition-colors">Privacy</a>
+          <a href="/privacy" className="hover:text-slate-600 transition-colors">Privacy</a>
           <span>•</span>
-          <a href="#" className="hover:text-slate-600 transition-colors">Terms</a>
+          <a href="/terms" className="hover:text-slate-600 transition-colors">Terms</a>
           <span>•</span>
-          <a href="#" className="hover:text-slate-600 transition-colors">Support</a>
+          <a href="/support" className="hover:text-slate-600 transition-colors">Support</a>
         </div>
       </main>
 

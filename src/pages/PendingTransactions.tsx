@@ -451,7 +451,7 @@ export function PendingTransactions() {
           {/* Pagination Footer */}
           <div className="px-6 py-4 bg-[#f2f4f6] flex items-center justify-between border-t border-[#c6c6cd]/10">
             <span className="text-xs text-[#45464d]">
-              Showing <span className="font-bold text-[#191c1e]">{((page - 1) * 20) + 1}</span> to{' '}
+              Showing <span className="font-bold text-[#191c1e]">{total === 0 ? 0 : ((page - 1) * 20) + 1}</span> to{' '}
               <span className="font-bold text-[#191c1e]">{Math.min(page * 20, total)}</span> of{' '}
               <span className="font-bold text-[#191c1e]">{total.toLocaleString()}</span> pending transactions
             </span>

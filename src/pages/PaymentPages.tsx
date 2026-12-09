@@ -735,9 +735,9 @@ export function PublicPaymentPage() {
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-xs text-[#45464d] font-medium">© 2024 Payforms. All rights reserved.</p>
           <div className="flex gap-8">
-            <a className="text-xs font-bold text-[#45464d] hover:text-[#000] transition-colors uppercase tracking-widest" href="#">Privacy Policy</a>
-            <a className="text-xs font-bold text-[#45464d] hover:text-[#000] transition-colors uppercase tracking-widest" href="#">Terms of Service</a>
-            <a className="text-xs font-bold text-[#45464d] hover:text-[#000] transition-colors uppercase tracking-widest" href="#">Support</a>
+            <a className="text-xs font-bold text-[#45464d] hover:text-[#000] transition-colors uppercase tracking-widest" href="/privacy">Privacy Policy</a>
+            <a className="text-xs font-bold text-[#45464d] hover:text-[#000] transition-colors uppercase tracking-widest" href="/terms">Terms of Service</a>
+            <a className="text-xs font-bold text-[#45464d] hover:text-[#000] transition-colors uppercase tracking-widest" href="/support">Support</a>
           </div>
         </div>
       </footer>
@@ -862,9 +862,9 @@ export function ConfirmPaymentCheckout() {
         <div className="flex flex-col md:flex-row justify-center items-center gap-6 opacity-60">
           <span className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d]">© 2024 Payforms Secure Payment Protocol</span>
           <div className="flex gap-6">
-            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Privacy</a>
-            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Terms</a>
-            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Support</a>
+            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/privacy">Privacy</a>
+            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/terms">Terms</a>
+            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/support">Support</a>
           </div>
         </div>
       </footer>
@@ -1185,7 +1185,7 @@ export function PaymentSuccessState() {
           
           <div className="bg-[#e6e8ea] py-4 px-10 flex items-center justify-center gap-2">
             <MaterialIcon name="verified_user" className="w-5 h-5 text-[#009668]" />
-            <span className="text-[10px] uppercase tracking-[0.1em] font-extrabold text-[#009668] font-['Inter']">Forge Protocol Secured</span>
+            <span className="text-[10px] uppercase tracking-[0.1em] font-extrabold text-[#009668] font-['Inter']">Payforms Secured</span>
           </div>
         </div>
       </div>
@@ -1193,9 +1193,9 @@ export function PaymentSuccessState() {
       <footer className="w-full py-8 bg-transparent flex flex-col md:flex-row justify-center items-center gap-6 opacity-60">
         <p className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d]">© 2024 Payforms Secure Payment Protocol</p>
         <div className="flex gap-6">
-          <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Privacy</a>
-          <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Terms</a>
-          <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Support</a>
+          <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/privacy">Privacy</a>
+          <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/terms">Terms</a>
+          <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/support">Support</a>
         </div>
       </footer>
     </div>
@@ -1329,7 +1329,7 @@ export function PaymentFailureState() {
           
           <div className="bg-[#f2f4f6]/50 py-4 px-8 flex justify-center items-center gap-2">
             <MaterialIcon name="verified_user" className="w-5 h-5 text-[#45464d]" filled />
-            <span className="font-['Inter'] text-[10px] uppercase tracking-widest text-[#45464d]">Forge Protocol Secure Layer</span>
+            <span className="font-['Inter'] text-[10px] uppercase tracking-widest text-[#45464d]">Payforms Secure Layer</span>
           </div>
         </div>
       </div>
@@ -1338,9 +1338,9 @@ export function PaymentFailureState() {
         <div className="flex flex-col md:flex-row justify-center items-center gap-6 opacity-60">
           <span className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d]">© 2024 Payforms Secure Payment Protocol</span>
           <div className="flex gap-6">
-            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Privacy</a>
-            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Terms</a>
-            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="#">Support</a>
+            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/privacy">Privacy</a>
+            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/terms">Terms</a>
+            <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] underline transition-colors" href="/support">Support</a>
           </div>
         </div>
       </footer>
@@ -1663,7 +1663,7 @@ export function OfficialPaymentReceipt() {
               <MaterialIcon name="verified_user" className="w-8 h-8 text-[#009668]" filled />
             </div>
             <p className="text-sm font-['Inter'] text-[#45464d] max-w-md mx-auto leading-relaxed">
-              This document serves as an official ledger entry for Forge Protocol. This record is immutable and verified against transaction {reference}.
+              This document serves as an official ledger entry for Payforms. This record is immutable and verified against transaction {reference}.
             </p>
             <div className="mt-8">
               <img
@@ -1680,13 +1680,13 @@ export function OfficialPaymentReceipt() {
         <div className="border-t border-[#c6c6cd]/15">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center px-8 py-12">
             <div className="mb-6 md:mb-0">
-              <span className="font-['Manrope'] font-black text-[#191c1e]">Forge Protocol</span>
-              <p className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] mt-2">© 2024 Forge Protocol. Secure Ledger.</p>
+              <span className="font-['Manrope'] font-black text-[#191c1e]">Payforms</span>
+              <p className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] mt-2">© 2024 Payforms. Secure Ledger.</p>
             </div>
             <div className="flex gap-8">
-              <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] opacity-80 hover:opacity-100 transition-opacity" href="#">Privacy Policy</a>
-              <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] opacity-80 hover:opacity-100 transition-opacity" href="#">Terms of Service</a>
-              <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#191c1e] underline hover:text-[#45464d] opacity-80 hover:opacity-100 transition-opacity" href="#">Verify Receipt</a>
+              <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] opacity-80 hover:opacity-100 transition-opacity" href="/privacy">Privacy Policy</a>
+              <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#45464d] hover:text-[#191c1e] opacity-80 hover:opacity-100 transition-opacity" href="/terms">Terms of Service</a>
+              <a className="font-['Inter'] text-xs uppercase tracking-widest text-[#191c1e] underline hover:text-[#45464d] opacity-80 hover:opacity-100 transition-opacity" href="/support">Verify Receipt</a>
             </div>
           </div>
         </div>

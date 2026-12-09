@@ -347,8 +347,8 @@ export function OrganizationSignUp() {
           <AnimatedSection delay={600}>
             <p className="mt-6 text-center text-sm text-slate-500 font-body">
               By signing up, you agree to our{' '}
-              <a href="#" className="text-blue-600 font-semibold hover:underline">Terms of Service</a> and{' '}
-              <a href="#" className="text-blue-600 font-semibold hover:underline">Privacy Policy</a>.
+              <a href="/terms" className="text-blue-600 font-semibold hover:underline">Terms of Service</a> and{' '}
+              <a href="/privacy" className="text-blue-600 font-semibold hover:underline">Privacy Policy</a>.
             </p>
 
             <p className="mt-4 text-center text-sm text-slate-500 font-body">

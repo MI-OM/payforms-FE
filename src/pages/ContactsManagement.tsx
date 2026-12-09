@@ -694,7 +694,7 @@ export function ContactsManagement() {
 
               <div className="p-4 lg:p-6 border-t border-[#eceef0] flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span className="text-xs font-medium text-[#45464d]">
-                  Showing {((page - 1) * limit) + 1} to {Math.min(page * limit, total)} of {total.toLocaleString()}
+                  Showing {total === 0 ? 0 : ((page - 1) * limit) + 1} to {Math.min(page * limit, total)} of {total.toLocaleString()}
                 </span>
                 <div className="flex gap-2">
                   <button

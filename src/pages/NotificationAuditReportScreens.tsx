@@ -114,22 +114,22 @@ export function ScheduledNotifications() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
           <p className="text-sm text-gray-500">Schedule and manage notifications</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant={showHistory ? 'secondary' : 'default'} onClick={() => setShowHistory(false)}>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+          <Button className="min-w-0 px-2 sm:px-4" variant={showHistory ? 'secondary' : 'default'} onClick={() => setShowHistory(false)}>
             <Clock className="h-4 w-4 mr-2" />
-            Scheduled ({scheduled.length})
+            <span className="truncate">Scheduled ({scheduled.length})</span>
           </Button>
-          <Button variant={showHistory ? 'default' : 'secondary'} onClick={() => setShowHistory(true)}>
+          <Button className="min-w-0 px-2 sm:px-4" variant={showHistory ? 'default' : 'secondary'} onClick={() => setShowHistory(true)}>
             <Send className="h-4 w-4 mr-2" />
             History
           </Button>
-          <Button onClick={() => setIsCreating(true)}>
+          <Button className="col-span-2 sm:col-span-1" onClick={() => setIsCreating(true)}>
             <Plus className="h-4 w-4 mr-2" />
             New Notification
           </Button>
@@ -156,17 +156,17 @@ export function ScheduledNotifications() {
           ) : (
             <div className="divide-y divide-gray-100">
               {scheduled.map(notification => (
-                <div key={notification.id} className="p-4 hover:bg-gray-50/50 transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-4">
+                <div key={notification.id} className="p-4 hover:bg-gray-50/50 transition-colors sm:p-5">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                       <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
                         <Clock className="h-6 w-6 text-blue-600" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-semibold text-gray-900">{notification.subject}</p>
-                        <p className="text-sm text-gray-500 line-clamp-2 mt-1">{notification.body}</p>
-                        <div className="flex items-center gap-4 mt-3">
-                          <span className="flex items-center gap-1 text-xs text-gray-500">
+                        <p className="mt-1 line-clamp-2 break-words text-sm text-gray-500">{notification.body}</p>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                          <span className="flex min-w-0 items-center gap-1 text-xs text-gray-500">
                             <Calendar className="h-3 w-3" />
                             {new Date(notification.scheduled_for).toLocaleString('en-US', {
                               month: 'short',
@@ -182,7 +182,7 @@ export function ScheduledNotifications() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-3 sm:justify-end">
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full ${getStatusBadge(notification.status)}`}>
                         {notification.status.charAt(0).toUpperCase() + notification.status.slice(1)}
                       </span>
@@ -207,7 +207,7 @@ export function ScheduledNotifications() {
 
       {isCreating && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-lg font-bold text-gray-900">Schedule Notification</h3>
@@ -240,7 +240,7 @@ export function ScheduledNotifications() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
                   <Input 
@@ -341,9 +341,9 @@ export function NotificationHistory({ onClose }: NotificationHistoryProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-white shadow-sm">
       <div className="p-4 border-b border-gray-100 bg-gray-50/50">
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4 flex items-start justify-between gap-3 sm:items-center">
           <h3 className="font-bold text-gray-900">Notification History</h3>
           <span className="text-sm text-gray-500">{filteredHistory.length} notifications</span>
         </div>
@@ -371,9 +371,9 @@ export function NotificationHistory({ onClose }: NotificationHistoryProps) {
       ) : (
         <div className="divide-y divide-gray-100 max-h-[500px] overflow-y-auto">
           {filteredHistory.map(notification => (
-            <div key={notification.id} className="p-4 hover:bg-gray-50/50 transition-colors">
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-4">
+            <div key={notification.id} className="p-4 transition-colors hover:bg-gray-50/50 sm:p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                     notification.type === 'reminder' ? 'bg-amber-100 text-amber-600' :
                     notification.type === 'scheduled' ? 'bg-blue-100 text-blue-600' :
@@ -387,9 +387,9 @@ export function NotificationHistory({ onClose }: NotificationHistoryProps) {
                       <Check className="h-5 w-5" />
                     )}
                   </div>
-                  <div>
-                    <p className="font-semibold text-gray-900">{notification.subject}</p>
-                    <div className="flex items-center gap-3 mt-1">
+                  <div className="min-w-0">
+                    <p className="break-words font-semibold text-gray-900">{notification.subject}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                       <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${getTypeBadge(notification.type)}`}>
                         {notification.type?.toUpperCase()}
                       </span>
@@ -407,7 +407,7 @@ export function NotificationHistory({ onClose }: NotificationHistoryProps) {
                     </div>
                   </div>
                 </div>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${getStatusBadge(notification.status)}`}>
+                <span className={`self-start px-3 py-1 text-xs font-semibold rounded-full sm:shrink-0 ${getStatusBadge(notification.status)}`}>
                   {notification.status?.charAt(0).toUpperCase() + notification.status?.slice(1)}
                 </span>
               </div>
@@ -659,7 +659,7 @@ export function AuditLogs() {
         {pagination.totalPages > 1 && (
           <div className="p-4 border-t border-gray-100 flex items-center justify-between">
             <span className="text-sm text-gray-500">
-              Showing {(pagination.page - 1) * pagination.limit + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} results
+              Showing {pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} results
             </span>
             <div className="flex gap-2">
               <Button 

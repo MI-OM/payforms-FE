@@ -137,6 +137,10 @@ export const contactService = {
     return apiClient.post('/contacts', data)
   },
 
+  resendInvite: async (id: string): Promise<Contact & { invite_emails?: { sent: number; failed: number; skipped: number } }> => {
+    return apiClient.post(`/contacts/${id}/resend-invite`, {})
+  },
+
   updateContact: async (id: string, data: UpdateContactRequest): Promise<Contact> => {
     return apiClient.patch(`/contacts/${id}`, data)
   },

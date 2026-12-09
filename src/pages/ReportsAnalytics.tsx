@@ -28,9 +28,13 @@ export function ReportsAnalytics() {
   const [dateRange, setDateRange] = useState(() => {
     const now = new Date()
     const firstDay = new Date(now.getFullYear(), now.getMonth(), 1)
+    // Format in local time — toISOString() converts to UTC and can shift the
+    // date by a day for timezones ahead of UTC (e.g. WAT), excluding today.
+    const localISODate = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     return {
-      start_date: firstDay.toISOString().split('T')[0],
-      end_date: now.toISOString().split('T')[0],
+      start_date: localISODate(firstDay),
+      end_date: localISODate(now),
     }
   })
   const [endpointErrors, setEndpointErrors] = useState<Record<string, boolean>>({})
@@ -212,23 +216,23 @@ export function ReportsAnalytics() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <div className="flex justify-between items-end mb-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-[#191c1e]">Reports & Analytics</h1>
           <p className="text-[#45464d]">Track your business performance</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex items-center gap-2">
-            <Input 
-              type="date" 
-              className="w-36"
+            <Input
+              type="date"
+              className="w-full sm:w-36"
               value={dateRange.start_date}
               onChange={(e) => setDateRange({ ...dateRange, start_date: e.target.value })}
             />
             <span className="text-[#45464d]">to</span>
-            <Input 
-              type="date" 
-              className="w-36"
+            <Input
+              type="date"
+              className="w-full sm:w-36"
               value={dateRange.end_date}
               onChange={(e) => setDateRange({ ...dateRange, end_date: e.target.value })}
             />
@@ -240,7 +244,7 @@ export function ReportsAnalytics() {
         </div>
       </div>
 
-      <div className="flex gap-4 mb-6 border-b">
+      <div className="flex gap-4 mb-6 border-b overflow-x-auto">
         <button
           onClick={() => setActiveTab('overview')}
           className={`pb-3 px-1 text-sm font-medium transition-colors ${

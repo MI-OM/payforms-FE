@@ -258,10 +258,10 @@ export function PayformsLandingPage() {
           
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            <a className="text-slate-900 font-bold border-b-2 border-slate-900 pb-1 font-headline text-sm tracking-tight" href="#">Product</a>
-            <a className="text-slate-500 hover:text-slate-900 transition-colors font-headline text-sm tracking-tight nav-link" href="#">Solutions</a>
-            <a className="text-slate-500 hover:text-slate-900 transition-colors font-headline text-sm tracking-tight nav-link" href="#">Pricing</a>
-            <a className="text-slate-500 hover:text-slate-900 transition-colors font-headline text-sm tracking-tight nav-link" href="#">Resources</a>
+            <a className="text-slate-900 font-bold border-b-2 border-slate-900 pb-1 font-headline text-sm tracking-tight" href="#product">Product</a>
+            <a className="text-slate-500 hover:text-slate-900 transition-colors font-headline text-sm tracking-tight nav-link" href="#how-it-works">How It Works</a>
+            <a className="text-slate-500 hover:text-slate-900 transition-colors font-headline text-sm tracking-tight nav-link" href="/support">Support</a>
+            <a className="text-slate-500 hover:text-slate-900 transition-colors font-headline text-sm tracking-tight nav-link" href="mailto:support@payforms.com.ng">Contact</a>
           </div>
           
           {/* Desktop Auth Buttons */}
@@ -407,7 +407,7 @@ export function PayformsLandingPage() {
         </section>
 
         {/* Feature Bento Grid */}
-        <section className="py-24 bg-slate-200">
+        <section id="product" className="py-24 bg-slate-200">
           <div className="max-w-7xl mx-auto px-6 md:px-12">
             <AnimatedSection className="text-center mb-20">
               <h2 className="font-headline font-bold text-4xl text-slate-900 mb-4">Payforms Advantage</h2>
@@ -561,7 +561,7 @@ export function PayformsLandingPage() {
         </section>
 
         {/* How It Works */}
-        <section className="py-24 bg-slate-100">
+        <section id="how-it-works" className="py-24 bg-slate-100">
           <div className="max-w-7xl mx-auto px-6 md:px-12">
             <AnimatedSection className="text-center mb-16">
               <h2 className="font-headline font-bold text-4xl text-slate-900 mb-4">How It Works</h2>
@@ -636,11 +636,11 @@ export function PayformsLandingPage() {
             </div>
           </div>
           <div className="flex flex-wrap justify-center gap-6 md:gap-8">
-            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="#">Privacy</a>
-            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="#">Terms</a>
-            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="#">Security</a>
-            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="#">Status</a>
-            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="#">Contact</a>
+            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="/privacy">Privacy</a>
+            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="/terms">Terms</a>
+            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="/privacy">Security</a>
+            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="/support">Status</a>
+            <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:underline underline-offset-4 transition-all duration-300" href="mailto:support@payforms.com.ng">Contact</a>
           </div>
         </div>
       </footer>
@@ -658,7 +658,7 @@ export function ForgeProtocol() {
               <Building2 className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">Forge Protocol</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight">Payforms</h1>
               <p className="text-slate-500">Payment Flow Architecture</p>
             </div>
           </div>
@@ -666,7 +666,7 @@ export function ForgeProtocol() {
           <div className="prose max-w-none">
             <h2>Overview</h2>
             <p>
-              The Forge Protocol is the underlying payment flow architecture that powers Payforms. 
+              The Payforms is the underlying payment flow architecture that powers Payforms. 
               It ensures secure, reliable, and scalable payment processing for all transactions.
             </p>
 

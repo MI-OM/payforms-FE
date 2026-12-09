@@ -505,11 +505,11 @@ export function PasswordResetRequest() {
       </main>
 
       <footer className="absolute bottom-4 flex justify-center gap-4 text-xs text-slate-400">
-        <a href="#" className="hover:text-slate-600 transition-colors">Privacy</a>
+        <a href="/privacy" className="hover:text-slate-600 transition-colors">Privacy</a>
         <span>•</span>
-        <a href="#" className="hover:text-slate-600 transition-colors">Terms</a>
+        <a href="/terms" className="hover:text-slate-600 transition-colors">Terms</a>
         <span>•</span>
-        <a href="#" className="hover:text-slate-600 transition-colors">Support</a>
+        <a href="/support" className="hover:text-slate-600 transition-colors">Support</a>
       </footer>
     </div>
   )
@@ -804,11 +804,11 @@ export function PasswordResetConfirm() {
       </main>
 
       <footer className="absolute bottom-4 flex justify-center gap-4 text-xs text-slate-400">
-        <a href="#" className="hover:text-slate-600 transition-colors">Privacy</a>
+        <a href="/privacy" className="hover:text-slate-600 transition-colors">Privacy</a>
         <span>•</span>
-        <a href="#" className="hover:text-slate-600 transition-colors">Terms</a>
+        <a href="/terms" className="hover:text-slate-600 transition-colors">Terms</a>
         <span>•</span>
-        <a href="#" className="hover:text-slate-600 transition-colors">Support</a>
+        <a href="/support" className="hover:text-slate-600 transition-colors">Support</a>
       </footer>
     </div>
   )

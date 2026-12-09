@@ -31,7 +31,7 @@ export function WebhookManagement() {
     {
       id: '1',
       name: 'Paystack Production',
-      url: 'https://api.payforms.app/webhooks/paystack',
+      url: 'https://api.payforms.com.ng/webhooks/paystack',
       events: ['charge.success', 'charge.failed', 'transfer.success'],
       active: true,
       secret: 'whsec_xxxxxxxxxxxxxxxxxxxx',
@@ -39,7 +39,7 @@ export function WebhookManagement() {
     {
       id: '2',
       name: 'Test Endpoint',
-      url: 'https://test.payforms.app/webhooks/paystack',
+      url: 'https://test.payforms.com.ng/webhooks/paystack',
       events: ['charge.success', 'charge.failed'],
       active: false,
       secret: 'whsec_test_xxxxxxxxxxxxx',

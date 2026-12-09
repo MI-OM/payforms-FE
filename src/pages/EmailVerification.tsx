@@ -53,7 +53,7 @@ export function EmailVerifiedSuccess() {
               Email Verified
             </h1>
             <p className="text-slate-500 font-body text-base leading-relaxed mb-10 max-w-xs">
-              Your identity has been confirmed via the <span className="font-semibold text-slate-900">Forge Protocol</span>. You can now access your institutional dashboard.
+              Your identity has been confirmed via the <span className="font-semibold text-slate-900">Payforms</span>. You can now access your institutional dashboard.
             </p>
 
             {/* Action */}
@@ -94,9 +94,9 @@ export function EmailVerifiedSuccess() {
           © 2024 Payforms. All rights reserved. Precise Monolith Institutional Grade.
         </div>
         <div className="flex gap-8">
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-opacity" href="#">Privacy Policy</a>
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-opacity" href="#">Terms of Service</a>
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-opacity" href="#">Compliance</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-opacity" href="/privacy">Privacy Policy</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-opacity" href="/terms">Terms of Service</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-opacity" href="/privacy">Compliance</a>
         </div>
       </footer>
     </div>
@@ -128,7 +128,7 @@ export function EmailVerifiedSuccessView() {
         <div className="z-10 w-full max-w-md">
           {/* Brand Anchor */}
           <div className="flex justify-center mb-12">
-            <span className="font-headline text-xl font-extrabold tracking-tight text-slate-900">Forge Protocol</span>
+            <span className="font-headline text-xl font-extrabold tracking-tight text-slate-900">Payforms</span>
           </div>
 
           {/* Success Card */}
@@ -153,7 +153,7 @@ export function EmailVerifiedSuccessView() {
               <Link to="/dashboard" className="block w-full py-4 bg-slate-900 text-white font-headline font-semibold rounded-md hover:opacity-90 transition-all duration-200 shadow-sm text-center">
                 Proceed to Dashboard
               </Link>
-              <a className="inline-block text-slate-500 font-label text-xs uppercase tracking-widest hover:text-slate-900 transition-colors" href="#">
+              <a className="inline-block text-slate-500 font-label text-xs uppercase tracking-widest hover:text-slate-900 transition-colors" href="/activity">
                 View Security Logs
               </a>
             </div>
@@ -174,12 +174,12 @@ export function EmailVerifiedSuccessView() {
       {/* Footer */}
       <footer className="w-full border-t border-slate-200/50 flex flex-col md:flex-row justify-between items-center py-6 px-8 gap-4 opacity-80 hover:opacity-100 transition-all">
         <div className="order-2 md:order-1">
-          <span className="font-sans text-xs tracking-wide uppercase text-slate-500">© 2024 Forge Protocol. All rights reserved. Institutional Grade Security.</span>
+          <span className="font-sans text-xs tracking-wide uppercase text-slate-500">© 2024 Payforms. All rights reserved. Institutional Grade Security.</span>
         </div>
         <div className="order-1 md:order-2 flex gap-6">
-          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:text-slate-900 transition-all hover:underline" href="#">Privacy Policy</a>
-          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:text-slate-900 transition-all hover:underline" href="#">Terms of Service</a>
-          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:text-slate-900 transition-all hover:underline" href="#">Security Disclosure</a>
+          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:text-slate-900 transition-all hover:underline" href="/privacy">Privacy Policy</a>
+          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:text-slate-900 transition-all hover:underline" href="/terms">Terms of Service</a>
+          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:text-slate-900 transition-all hover:underline" href="/privacy">Security Disclosure</a>
         </div>
       </footer>
     </div>
@@ -206,7 +206,7 @@ export function EmailVerificationErrorView() {
       {/* Header */}
       <header className="w-full top-0 bg-slate-50 flex justify-between items-center h-16 px-8 max-w-full">
         <div className="text-lg font-bold tracking-tight text-slate-900 font-headline uppercase tracking-widest">
-          Forge Protocol
+          Payforms
         </div>
         <div className="flex items-center gap-6">
           <svg className="h-6 w-6 text-slate-500 cursor-pointer hover:text-slate-700 transition-colors" fill="currentColor" viewBox="0 0 24 24">
@@ -274,12 +274,12 @@ export function EmailVerificationErrorView() {
       {/* Footer */}
       <footer className="w-full border-t border-slate-200/50 bg-slate-50 flex flex-col md:flex-row justify-between items-center py-6 px-8 gap-4">
         <div className="font-sans text-xs tracking-wide uppercase text-slate-500">
-          © 2024 Forge Protocol. All rights reserved. Institutional Grade Security.
+          © 2024 Payforms. All rights reserved. Institutional Grade Security.
         </div>
         <nav className="flex gap-6">
-          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:underline transition-all opacity-80 hover:opacity-100" href="#">Privacy Policy</a>
-          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:underline transition-all opacity-80 hover:opacity-100" href="#">Terms of Service</a>
-          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:underline transition-all opacity-80 hover:opacity-100" href="#">Security Disclosure</a>
+          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:underline transition-all opacity-80 hover:opacity-100" href="/privacy">Privacy Policy</a>
+          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:underline transition-all opacity-80 hover:opacity-100" href="/terms">Terms of Service</a>
+          <a className="font-sans text-xs tracking-wide uppercase text-slate-500 hover:underline transition-all opacity-80 hover:opacity-100" href="/privacy">Security Disclosure</a>
         </nav>
       </footer>
     </div>
@@ -363,9 +363,9 @@ export function EmailVerificationExpired() {
       {/* Footer */}
       <footer className="bg-transparent flex flex-col items-center gap-4 py-12 w-full">
         <div className="flex gap-8">
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="#">Privacy Policy</a>
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="#">Terms of Service</a>
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="#">Compliance</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="/privacy">Privacy Policy</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="/terms">Terms of Service</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="/privacy">Compliance</a>
         </div>
         <p className="font-sans text-xs uppercase tracking-widest text-slate-500">
           © 2024 Payforms. All rights reserved. Precise Monolith Institutional Grade.
@@ -443,9 +443,9 @@ export function EmailVerificationAlreadyUsed() {
       {/* Footer */}
       <footer className="flex flex-col items-center gap-4 py-12 w-full">
         <div className="flex gap-8 mb-4">
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="#">Privacy Policy</a>
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="#">Terms of Service</a>
-          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="#">Compliance</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="/privacy">Privacy Policy</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="/terms">Terms of Service</a>
+          <a className="font-sans text-xs uppercase tracking-widest text-slate-400 hover:text-slate-700 transition-opacity" href="/privacy">Compliance</a>
         </div>
         <p className="font-sans text-xs uppercase tracking-widest text-slate-400">
           © 2024 Payforms. All rights reserved. Precise Monolith Institutional Grade.
@@ -490,7 +490,7 @@ export function VerifyYourEmailPrompt() {
       {/* Header */}
       <header className="w-full top-0 bg-slate-50 flex justify-between items-center h-16 px-8 max-w-full">
         <div className="font-headline text-lg font-bold tracking-tight text-slate-900">
-          Forge Protocol
+          Payforms
         </div>
         <div className="flex items-center gap-4">
           <svg className="h-6 w-6 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
@@ -519,7 +519,7 @@ export function VerifyYourEmailPrompt() {
               Check your inbox
             </h1>
             <p className="text-slate-500 text-base mb-10 leading-relaxed px-2">
-              We've sent a verification link to your work email. Please click the link to confirm your account and access the <span className="font-semibold text-slate-900">Forge Protocol</span> dashboard.
+              We've sent a verification link to your work email. Please click the link to confirm your account and access the <span className="font-semibold text-slate-900">Payforms</span> dashboard.
             </p>
 
             {/* Actions */}
@@ -577,12 +577,12 @@ export function VerifyYourEmailPrompt() {
       {/* Footer */}
       <footer className="w-full border-t border-slate-200/50 flex flex-col md:flex-row justify-between items-center py-6 px-8 gap-4 bg-slate-50">
         <div className="text-slate-500 font-sans text-xs tracking-wide uppercase">
-          © 2024 Forge Protocol. All rights reserved. Institutional Grade Security.
+          © 2024 Payforms. All rights reserved. Institutional Grade Security.
         </div>
         <div className="flex gap-6">
-          <a className="text-slate-500 font-sans text-xs tracking-wide uppercase hover:underline transition-all opacity-80 hover:opacity-100" href="#">Privacy Policy</a>
-          <a className="text-slate-500 font-sans text-xs tracking-wide uppercase hover:underline transition-all opacity-80 hover:opacity-100" href="#">Terms of Service</a>
-          <a className="text-slate-500 font-sans text-xs tracking-wide uppercase hover:underline transition-all opacity-80 hover:opacity-100" href="#">Security Disclosure</a>
+          <a className="text-slate-500 font-sans text-xs tracking-wide uppercase hover:underline transition-all opacity-80 hover:opacity-100" href="/privacy">Privacy Policy</a>
+          <a className="text-slate-500 font-sans text-xs tracking-wide uppercase hover:underline transition-all opacity-80 hover:opacity-100" href="/terms">Terms of Service</a>
+          <a className="text-slate-500 font-sans text-xs tracking-wide uppercase hover:underline transition-all opacity-80 hover:opacity-100" href="/privacy">Security Disclosure</a>
         </div>
       </footer>
     </div>

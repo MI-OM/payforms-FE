@@ -124,7 +124,7 @@ export function UserSignUpSuccessModal() {
             <div className="mt-12 pt-8 border-t border-slate-200/50">
               <p className="text-slate-500 text-sm">
                 Didn't receive an email? 
-                <a className="text-blue-500 font-semibold hover:underline decoration-2 underline-offset-4 ml-1" href="#">Resend link</a>
+                <a className="text-blue-500 font-semibold hover:underline decoration-2 underline-offset-4 ml-1" href="/login">Resend link</a>
               </p>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { Mail, Phone, Building, MapPin, Calendar, Edit, Trash2, History, Loader2 } from 'lucide-react'
+import { Mail, Phone, Building, MapPin, Calendar, Edit, Trash2, History, Loader2, MailPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { contactService, type ContactDetails, type Transaction } from '@/services/contactService'
@@ -26,6 +26,7 @@ export function ContactProfileManagement() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [resending, setResending] = useState(false)
 
   const fetchContact = useCallback(async () => {
     if (!id) return
@@ -60,6 +61,28 @@ export function ContactProfileManagement() {
       toast({ title: 'Error', description: 'Failed to delete contact', variant: 'destructive' })
       console.error(err)
       setDeleting(false)
+    }
+  }
+
+  const handleResendInvite = async () => {
+    if (!id) return
+    setResending(true)
+    try {
+      const result = await contactService.resendInvite(id)
+      if (result.invite_emails && result.invite_emails.failed > 0) {
+        toast({
+          title: 'Invite email failed',
+          description: 'A new setup link was generated but the email could not be sent. Check your email provider settings.',
+          variant: 'destructive',
+        })
+      } else {
+        toast({ title: 'Invite sent', description: 'A new password setup email has been sent to the contact.' })
+      }
+    } catch (err) {
+      toast({ title: 'Error', description: 'Failed to resend invite', variant: 'destructive' })
+      console.error(err)
+    } finally {
+      setResending(false)
     }
   }
 
@@ -106,7 +129,15 @@ export function ContactProfileManagement() {
                   <p className="text-on-primary-container/70">{contact.email}</p>
                 </div>
               </div>
-              <Button variant="secondary" size="sm" onClick={() => navigate(`/contacts/${id}/edit`)}>Edit Profile</Button>
+              <div className="flex items-center gap-2">
+                {contact.must_reset_password && (
+                  <Button variant="secondary" size="sm" onClick={handleResendInvite} disabled={resending}>
+                    {resending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailPlus className="h-4 w-4" />}
+                    Resend Invite
+                  </Button>
+                )}
+                <Button variant="secondary" size="sm" onClick={() => navigate(`/contacts/${id}/edit`)}>Edit Profile</Button>
+              </div>
             </div>
           </div>
 

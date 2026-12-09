@@ -184,7 +184,7 @@ function GeneralSettings() {
               onChange={(e) => setFormData({...formData, custom_domain: e.target.value})}
               placeholder="pay.myuni.com"
             />
-            <p className="text-xs text-gray-500">Point your domain CNAME to payforms.app</p>
+            <p className="text-xs text-gray-500">Point your domain CNAME to payforms.com.ng</p>
           </div>
         </div>
       </div>

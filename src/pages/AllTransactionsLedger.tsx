@@ -8,6 +8,12 @@ import { reportService } from '@/services/reportService'
 import { contactService, type Contact } from '@/services/contactService'
 import { formService, type Form } from '@/services/formService'
 
+// Local-timezone YYYY-MM-DD — toISOString() is UTC and shifts the date
+// for timezones ahead of UTC (e.g. WAT), which used to exclude today.
+const localISODate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(amount)
 }
@@ -192,7 +198,7 @@ export function AllTransactionsLedger() {
       if (statusFilter) params.status = statusFilter
       
       // Always apply date filter - today by default, or selected range
-      const today = new Date().toISOString().split('T')[0]
+      const today = localISODate(new Date())
       const startDate = dateRange?.from || today
       const endDate = dateRange?.to || today
       
@@ -219,7 +225,7 @@ export function AllTransactionsLedger() {
       const params: Record<string, string | number | undefined> = { limit: 1000 }
       
       // Always apply date filter - today by default, or selected range
-      const today = new Date().toISOString().split('T')[0]
+      const today = localISODate(new Date())
       const startDate = dateRange?.from || today
       const endDate = dateRange?.to || today
       
@@ -367,9 +373,9 @@ export function AllTransactionsLedger() {
             <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tighter text-[#191c1e] mb-2">All Transactions</h1>
             <p className="text-[#45464d]">Centralized ledger for all organization payments.</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button 
-              variant="secondary" 
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
               size="sm"
               className="flex items-center gap-2 bg-white border border-[#c6c6cd] text-[#191c1e] font-semibold px-4 py-2 rounded-md hover:bg-[#f2f4f6]"
               onClick={() => { fetchTransactions(); fetchStats(); }}
@@ -509,7 +515,7 @@ export function AllTransactionsLedger() {
                 if (dateRange) {
                   setDateRange(null)
                 } else {
-                  const today = new Date().toISOString().split('T')[0]
+                  const today = localISODate(new Date())
                   setDateRange({ from: today, to: today })
                 }
               }}
@@ -637,9 +643,9 @@ export function AllTransactionsLedger() {
           </div>
 
           {/* Pagination Footer */}
-          <div className="px-6 py-4 bg-[#f2f4f6] flex items-center justify-between border-t border-[#c6c6cd]/10">
+          <div className="px-4 sm:px-6 py-4 bg-[#f2f4f6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#c6c6cd]/10">
             <span className="text-xs text-[#45464d]">
-              Showing <span className="font-bold text-[#191c1e]">{((page - 1) * 20) + 1}</span> to{' '}
+              Showing <span className="font-bold text-[#191c1e]">{total === 0 ? 0 : ((page - 1) * 20) + 1}</span> to{' '}
               <span className="font-bold text-[#191c1e]">{Math.min(page * 20, total)}</span> of{' '}
               <span className="font-bold text-[#191c1e]">{total.toLocaleString()}</span> transactions
             </span>
