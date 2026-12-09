@@ -135,10 +135,19 @@ export function ImportContactsPage() {
     setLoading(true)
     try {
       const result = await contactService.commitImport(importId)
-      toast({
-        title: 'Success',
-        description: `Successfully imported ${result.imported} contacts`,
-      })
+      const invites = result.invite_emails
+      if (invites && invites.failed > 0) {
+        toast({
+          title: 'Import complete — some invite emails failed',
+          description: `Imported ${result.created_count} contacts, but ${invites.failed} password setup emails could not be sent. Check your email provider settings.`,
+          variant: 'destructive',
+        })
+      } else {
+        toast({
+          title: 'Success',
+          description: `Successfully imported ${result.created_count} contacts`,
+        })
+      }
       navigate('/contacts')
     } catch (err) {
       toast({

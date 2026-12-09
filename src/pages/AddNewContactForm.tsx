@@ -31,7 +31,7 @@ export function AddNewContactForm() {
     }
     setLoading(true)
     try {
-      await contactService.createContact({
+      const result = await contactService.createContact({
         first_name: form.first_name,
         last_name: form.last_name,
         email: form.email,
@@ -43,6 +43,13 @@ export function AddNewContactForm() {
         guardian_phone: form.guardian_phone || undefined,
         require_login: form.require_login,
       })
+      if (result.invite_emails && result.invite_emails.failed > 0) {
+        toast({
+          title: 'Contact created — invite email failed',
+          description: 'The password setup email could not be sent. Check your email provider settings, then resend the invite from the contact page.',
+          variant: 'destructive',
+        })
+      }
       navigate('/contacts')
     } catch (err) {
       toast({ title: 'Error', description: 'Failed to create contact', variant: 'destructive' })

@@ -133,7 +133,7 @@ export const contactService = {
     return apiClient.get(`/contacts/${id}/details`)
   },
 
-  createContact: async (data: CreateContactRequest): Promise<Contact> => {
+  createContact: async (data: CreateContactRequest): Promise<Contact & { invite_emails?: { sent: number; failed: number; skipped: number } }> => {
     return apiClient.post('/contacts', data)
   },
 
@@ -153,7 +153,12 @@ export const contactService = {
     return apiClient.post('/contacts/imports/validate', { contacts })
   },
 
-  commitImport: async (importId: string): Promise<{ imported: number }> => {
+  commitImport: async (importId: string): Promise<{
+    import_id: string
+    status: string
+    created_count: number
+    invite_emails?: { sent: number; failed: number; skipped: number }
+  }> => {
     return apiClient.post(`/contacts/imports/${importId}/commit`)
   },
 

@@ -95,16 +95,25 @@ export function AddNewContactPage() {
 
     setLoading(true)
     try {
-      await contactService.createContact({
+      const result = await contactService.createContact({
         ...formData,
         group_ids: selectedGroupId ? [selectedGroupId] : undefined,
       })
-      toast({
-        title: 'Success',
-        description: formData.require_login
-          ? 'Contact created successfully. They will receive a password setup email shortly.'
-          : 'Contact created successfully',
-      })
+      const invites = result.invite_emails
+      if (invites && invites.failed > 0) {
+        toast({
+          title: 'Contact created — invite email failed',
+          description: `The password setup email could not be sent (${invites.failed} failed). Check your email provider settings, then resend the invite from the contact page.`,
+          variant: 'destructive',
+        })
+      } else {
+        toast({
+          title: 'Success',
+          description: formData.require_login
+            ? 'Contact created successfully. They will receive a password setup email shortly.'
+            : 'Contact created successfully',
+        })
+      }
       navigate('/contacts')
     } catch {
       toast({
