@@ -17,7 +17,7 @@ function LegalLayout({ title, children }: { title: string; children: React.React
       </main>
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-3xl mx-auto px-6 py-6 text-xs text-slate-400">
-          © {new Date().getFullYear()} Payforms Inc. All rights reserved.
+          © {new Date().getFullYear()} Payforms Inc. All rights reserved. Built by Ifeoluwa Bankole (Ifebanks).
         </div>
       </footer>
     </div>

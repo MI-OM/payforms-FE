@@ -632,7 +632,7 @@ export function PayformsLandingPage() {
           <div className="flex items-center gap-4">
             <LogoIcon size="sm" asLink={false} />
             <div className="font-sans text-xs uppercase tracking-widest text-slate-400">
-              © {new Date().getFullYear()} Payforms Inc. Built with Precision.
+              © {new Date().getFullYear()} Payforms Inc. Built with Precision by Ifeoluwa Bankole (Ifebanks).
             </div>
           </div>
           <div className="flex flex-wrap justify-center gap-6 md:gap-8">

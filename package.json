@@ -47,5 +47,6 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.57.0",
     "vite": "^8.0.1"
-  }
+  },
+  "author": "Ifeoluwa Bankole (Ifebanks)"
 }
