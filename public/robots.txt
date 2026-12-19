@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+
+# Private/app routes — no value in indexing
+Disallow: /dashboard
+Disallow: /contacts
+Disallow: /groups
+Disallow: /forms
+Disallow: /payments
+Disallow: /reports
+Disallow: /settings
+Disallow: /transactions
+Disallow: /submissions
+Disallow: /activity
+Disallow: /profile
+Disallow: /platform
+Disallow: /contact/
+Disallow: /admin
+Disallow: /verify-prompt
+Disallow: /email/
+Disallow: /accept-invite
+Disallow: /contact-reset
+Disallow: /contact/reset-password
+Disallow: /pay/
+Disallow: /group-pay/
+
+Sitemap: https://www.payforms.com.ng/sitemap.xml
