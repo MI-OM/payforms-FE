@@ -75,6 +75,18 @@ export function UnifiedLoginScreen() {
       navigate('/dashboard')
     } catch (err) {
       if (err instanceof ApiError) {
+        const data = err.data as { code?: string; email?: string; organization_id?: string } | undefined
+        if (err.status === 403 && data?.code === 'EMAIL_NOT_VERIFIED') {
+          // Unverified org: the backend just (re)sent a verification email.
+          // Stash the identifiers so /email/verify-prompt can display the
+          // address and offer a working resend.
+          sessionStorage.setItem(
+            'pf_pending_verification',
+            JSON.stringify({ email: data.email ?? formData.email, organization_id: data.organization_id ?? null }),
+          )
+          navigate('/email/verify-prompt')
+          return
+        }
         setError(err.message || 'Invalid email or password')
       } else {
         setError('An unexpected error occurred')
