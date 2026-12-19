@@ -17,7 +17,8 @@ function LegalLayout({ title, children }: { title: string; children: React.React
       </main>
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-3xl mx-auto px-6 py-6 text-xs text-slate-400">
-          © {new Date().getFullYear()} Payforms Inc. All rights reserved. Built by Ifeoluwa Bankole (Ifebanks).
+          © {new Date().getFullYear()} Payforms Inc. All rights reserved. Built by{' '}
+          <a href="https://ifebanks.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 hover:underline underline-offset-2 transition-colors">Ifeoluwa Bankole (Ifebanks)</a>.
         </div>
       </footer>
     </div>

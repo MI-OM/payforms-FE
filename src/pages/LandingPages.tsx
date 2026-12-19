@@ -632,7 +632,8 @@ export function PayformsLandingPage() {
           <div className="flex items-center gap-4">
             <LogoIcon size="sm" asLink={false} />
             <div className="font-sans text-xs uppercase tracking-widest text-slate-400">
-              © {new Date().getFullYear()} Payforms Inc. Built with Precision by Ifeoluwa Bankole (Ifebanks).
+              © {new Date().getFullYear()} Payforms Inc. Built with Precision by{' '}
+              <a href="https://ifebanks.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 hover:underline underline-offset-2 transition-colors">Ifeoluwa Bankole (Ifebanks)</a>.
             </div>
           </div>
           <div className="flex flex-wrap justify-center gap-6 md:gap-8">
