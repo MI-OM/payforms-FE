@@ -174,6 +174,16 @@ async function request<T>(
 
     if (response.status === 403) {
       const errorData = await response.json().catch(() => ({}))
+      // Structured auth-flow errors (e.g. EMAIL_NOT_VERIFIED) carry a machine
+      // `code` the UI routes on — surface them as ApiError so `data` survives.
+      // Plain permission 403s have no `code` and still become ForbiddenError.
+      if (errorData && typeof errorData === 'object' && 'code' in errorData) {
+        throw new ApiError(
+          403,
+          sanitizeErrorMessage(errorData.message || 'Forbidden'),
+          { ...errorData, status: 403 },
+        )
+      }
       throw new ForbiddenError(
         sanitizeErrorMessage(errorData.message || 'You do not have permission to access this resource')
       )
