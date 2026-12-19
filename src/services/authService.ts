@@ -102,8 +102,18 @@ export const authService = {
     return loginResponse
   },
 
-  register: async (data: RegisterRequest): Promise<{ message: string }> => {
-    return apiClient.post('/auth/register', data)
+  register: async (data: RegisterRequest): Promise<LoginResponse> => {
+    // The backend returns tokens, but we intentionally do NOT store them:
+    // the organization is unverified at this point and must not hold a
+    // session until the email is confirmed.
+    return apiClient.post<LoginResponse>('/auth/register', data)
+  },
+
+  resendOrganizationEmailVerification: async (data: {
+    email: string
+    organization_id?: string
+  }): Promise<{ success: boolean; message?: string; email_verified?: boolean }> => {
+    return apiClient.post('/auth/organization-email/resend-verification', data)
   },
 
   logout: async (): Promise<void> => {

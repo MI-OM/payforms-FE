@@ -68,11 +68,21 @@ export function OrganizationSignUp() {
     setIsLoading(true)
 
     try {
-      await authService.register({
+      const response = await authService.register({
         organization_name: formData.organization_name,
         email: formData.email,
         password: formData.password,
       })
+      // The new account is unverified and holds no session; stash the email
+      // and org id so the verify-prompt screen can display the address and
+      // resend the verification email without requiring a login.
+      sessionStorage.setItem(
+        'pf_pending_verification',
+        JSON.stringify({
+          email: formData.email,
+          organization_id: response.user?.organization_id ?? null,
+        }),
+      )
       navigate('/email/verify-prompt')
     } catch (err) {
       if (err instanceof ApiError) {

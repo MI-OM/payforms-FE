@@ -455,16 +455,47 @@ export function EmailVerificationAlreadyUsed() {
   )
 }
 
+interface PendingVerification {
+  email: string
+  organization_id: string | null
+}
+
+function getPendingVerification(): PendingVerification | null {
+  try {
+    const raw = sessionStorage.getItem('pf_pending_verification')
+    return raw ? (JSON.parse(raw) as PendingVerification) : null
+  } catch {
+    return null
+  }
+}
+
 export function VerifyYourEmailPrompt() {
+  const pending = getPendingVerification()
   const [isResending, setIsResending] = useState(false)
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resendError, setResendError] = useState('')
+  const [alreadyVerified, setAlreadyVerified] = useState(false)
 
   const handleResend = async () => {
     setIsResending(true)
     setResendError('')
     try {
-      await authService.requestEmailVerification()
+      // Fresh signups have no session, so prefer the public resend endpoint
+      // (scoped by organization_id + email). Fall back to the authenticated
+      // endpoint when a session happens to exist.
+      if (pending?.email && pending.organization_id) {
+        const result = await authService.resendOrganizationEmailVerification({
+          email: pending.email,
+          organization_id: pending.organization_id,
+        })
+        if (result.email_verified) {
+          setAlreadyVerified(true)
+          sessionStorage.removeItem('pf_pending_verification')
+          return
+        }
+      } else {
+        await authService.requestEmailVerification()
+      }
       setResendSuccess(true)
     } catch (err: unknown) {
       setResendError(err instanceof Error ? err.message : 'Failed to resend email')
@@ -516,14 +547,19 @@ export function VerifyYourEmailPrompt() {
 
             {/* Typography */}
             <h1 className="font-headline text-3xl font-extrabold text-slate-900 mb-4 tracking-tight leading-tight">
-              Check your inbox
+              {alreadyVerified ? 'Email verified' : 'Check your inbox'}
             </h1>
             <p className="text-slate-500 text-base mb-10 leading-relaxed px-2">
-              We've sent a verification link to your work email. Please click the link to confirm your account and access the <span className="font-semibold text-slate-900">Payforms</span> dashboard.
+              {alreadyVerified ? (
+                <>Your email address has already been verified. You can now log in to your <span className="font-semibold text-slate-900">Payforms</span> dashboard.</>
+              ) : (
+                <>We've sent a verification link{pending?.email ? <> to <span className="font-semibold text-slate-900">{pending.email}</span></> : ' to your email address'}. Please click the link to confirm your account and access the <span className="font-semibold text-slate-900">Payforms</span> dashboard.</>
+              )}
             </p>
 
             {/* Actions */}
             <div className="space-y-4">
+              {!alreadyVerified && (
               <button 
                 onClick={handleResend}
                 disabled={isResending || resendSuccess}
@@ -540,6 +576,7 @@ export function VerifyYourEmailPrompt() {
                   'Resend Email'
                 )}
               </button>
+              )}
               {resendSuccess && (
                 <p className="text-sm text-green-600">Check your inbox for a new verification email.</p>
               )}
