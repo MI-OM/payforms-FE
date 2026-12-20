@@ -21,6 +21,7 @@ const navItems = [
   { label: "Payments", path: "/payments", iconKey: "payments" },
   // { label: "Offline Payments", path: "/payments/offline", iconKey: "offline" },
   { label: "Contacts", path: "/contacts", iconKey: "group" },
+  { label: "QR Scan", path: "/qr-scan", iconKey: "qr_code_scanner" },
   { label: "Audit Logs", path: "/activity", iconKey: "history", adminOnly: true },
   { label: "Reports", path: "/reports", iconKey: "analytics" },
   { label: "Settings", path: "/settings", iconKey: "settings", adminOnly: true },
@@ -44,6 +45,7 @@ function MaterialIcon({ name, className = '' }: { name: string; className?: stri
     chevron_right: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
     chevron_left: "M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z",
     add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+    qr_code_scanner: "M9.5 6.5v3h-3v-3h3m1-2h-5c-.55 0-1 .45-1 1v5c0 .55.45 1 1 1h5c.55 0 1-.45 1-1v-5c0-.55-.45-1-1-1zm1.5 9v3h-3v-3h3m1-2h-5c-.55 0-1 .45-1 1v5c0 .55.45 1 1 1h5c.55 0 1-.45 1-1v-5c0-.55-.45-1-1-1zm-7.5-2v2h-2v-2h2m1-1h-4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1zM20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14z",
   }
   
   const d = icons[name]

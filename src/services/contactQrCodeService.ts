@@ -67,6 +67,28 @@ export interface ContactPaymentStatus {
   payments: QrPaymentItem[]
 }
 
+export interface QrScanSession {
+  id: string
+  organization_id: string
+  created_by_user_id: string
+  status: 'ACTIVE' | 'ENDED'
+  starts_at: string
+  expires_at: string | null
+  ended_at: string | null
+}
+
+export interface AlreadyScannedResult {
+  already_scanned: true
+  scanned_at: string
+  contact_name: string
+}
+
+export type StaffScanResponse = ContactPaymentStatus | AlreadyScannedResult
+
+export function isAlreadyScanned(result: StaffScanResponse): result is AlreadyScannedResult {
+  return 'already_scanned' in result && result.already_scanned === true
+}
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
 export const contactQrCodeService = {
@@ -147,10 +169,38 @@ export const contactQrCodeService = {
   },
 
   /**
-   * Staff payment view — requires staff JWT.
+   * Staff payment view — requires staff JWT and an active scan session.
+   * Each QR code can only be scanned once per session.
    * Backend: POST /qr/scan/:qr_token
    */
-  getStaffDetails: async (token: string): Promise<ContactPaymentStatus> => {
-    return apiClient.post<ContactPaymentStatus>(`/qr/scan/${encodeURIComponent(token)}`)
+  getStaffDetails: async (token: string): Promise<StaffScanResponse> => {
+    return apiClient.post<StaffScanResponse>(`/qr/scan/${encodeURIComponent(token)}`)
+  },
+
+  /**
+   * Get the currently active scan session for the organization.
+   * Backend: GET /qr/scan-sessions/current
+   */
+  getCurrentScanSession: async (): Promise<QrScanSession | null> => {
+    const res = await apiClient.get<{ session: QrScanSession | null }>('/qr/scan-sessions/current')
+    return res.session
+  },
+
+  /**
+   * Start a QR verification session (admin).
+   * Backend: POST /qr/scan-sessions/start
+   */
+  startScanSession: async (ttlMinutes?: number): Promise<QrScanSession> => {
+    const res = await apiClient.post<{ session: QrScanSession }>('/qr/scan-sessions/start',
+      ttlMinutes ? { ttl_minutes: ttlMinutes } : {})
+    return res.session
+  },
+
+  /**
+   * End the active scan session (admin).
+   * Backend: POST /qr/scan-sessions/end
+   */
+  endScanSession: async (): Promise<{ ended: boolean }> => {
+    return apiClient.post<{ ended: boolean }>('/qr/scan-sessions/end')
   },
 }

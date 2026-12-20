@@ -55,6 +55,7 @@ import { ContactProfilePage } from '@/pages/ContactProfilePage'
 import { ContactNotificationsPage } from '@/pages/ContactNotificationsPage'
 import { ContactQrCodePage } from '@/pages/ContactQrCodePage'
 import { QrCodeScanAuditPage } from '@/pages/QrCodeScanAuditPage'
+import { QrScanPage } from '@/pages/QrScanPage'
 import { PublicQrPaymentPage } from '@/pages/PublicQrPaymentPage'
 import { ImportTemplateManagement } from '@/pages/ImportTemplateManagement'
 import { ImportTemplateEditor } from '@/pages/ImportTemplateEditor'
@@ -251,6 +252,7 @@ function App() {
           <Route path="/contacts/:id/delete" element={<DeleteContactConfirmationModal />} />
           <Route path="/contacts/:id/qr" element={<ContactQrCodePage />} />
           <Route path="/contacts/:id/qr/scans" element={<QrCodeScanAuditPage />} />
+          <Route path="/qr-scan" element={<QrScanPage />} />
           <Route path="/contacts/reminder" element={<SendReminderPage />} />
           <Route path="/groups/reminder" element={<SendGroupReminderPage />} />
           
