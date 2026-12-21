@@ -46,6 +46,7 @@ export function NotificationsPage() {
   const [history, setHistory] = useState<Paginated<PlatformNotificationSummary> | null>(null)
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
+  const [historyError, setHistoryError] = useState<string | null>(null)
 
   const [detail, setDetail] = useState<PlatformNotificationDetailResponse | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
@@ -65,8 +66,12 @@ export function NotificationsPage() {
 
   const loadHistory = useCallback(async () => {
     setLoading(true)
+    setHistoryError(null)
     try {
       setHistory(await listNotifications({ page, limit: 6 }))
+    } catch (err) {
+      setHistory(null)
+      setHistoryError(err instanceof Error ? err.message : 'Could not load notification history.')
     } finally {
       setLoading(false)
     }
@@ -247,6 +252,14 @@ export function NotificationsPage() {
           <h3 className="font-headline font-bold text-slate-900 mb-4">History</h3>
           {loading ? (
             <TableSkeleton rows={4} />
+          ) : historyError ? (
+            <div role="alert" className="rounded-lg border border-red-100 bg-red-50 p-4">
+              <p className="text-sm font-semibold text-red-800">Could not load notification history</p>
+              <p className="mt-1 break-words text-xs text-red-700">{historyError}</p>
+              <Button variant="secondary" size="sm" className="mt-3" onClick={() => void loadHistory()}>
+                Try again
+              </Button>
+            </div>
           ) : !history || history.data.length === 0 ? (
             <EmptyState title="Nothing sent yet" />
           ) : (

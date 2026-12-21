@@ -192,7 +192,7 @@ export function PlatformDashboard() {
     : []
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 sm:space-y-8">
       <PageHeader
         title="Dashboard"
         subtitle="Platform-wide overview, live from the platform API."
@@ -214,49 +214,49 @@ export function PlatformDashboard() {
       )}
 
       {/* Organization KPI tiles */}
-      <div>
+      <div className="min-w-0">
         <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Organizations</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {ORG_TILES.map((tile) => (
-            <div key={tile.key} className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{tile.label}</p>
+            <div key={tile.key} className="min-w-0 rounded-xl border border-slate-100 bg-white p-3 shadow-sm sm:p-5">
+              <p className="min-h-8 text-[10px] font-semibold uppercase leading-4 tracking-wider text-slate-400 sm:min-h-4 sm:text-xs">{tile.label}</p>
               {loading || !summary ? (
-                <div className="mt-3 h-9 w-20 animate-pulse rounded bg-slate-100" />
+                <div className="mt-3 h-8 w-16 animate-pulse rounded bg-slate-100 sm:h-9 sm:w-20" />
               ) : (
-                <p className={`mt-3 text-3xl font-bold font-headline ${tile.valueClass}`}>
+                <p className={`mt-3 text-2xl font-bold font-headline sm:text-3xl ${tile.valueClass}`}>
                   {formatNumber(summary.organizations[tile.key])}
                 </p>
               )}
-              <p className="mt-2 text-[11px] text-slate-400">{tile.hint}</p>
+              <p className="mt-2 min-h-8 text-[10px] leading-4 text-slate-400 sm:min-h-0 sm:text-[11px]">{tile.hint}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* User KPI tiles */}
-      <div className="mt-8">
+      <div className="min-w-0">
         <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Users</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {USER_TILES.map((tile) => (
-            <div key={tile.key} className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{tile.label}</p>
+            <div key={tile.key} className="min-w-0 rounded-xl border border-slate-100 bg-white p-3 shadow-sm sm:p-5">
+              <p className="min-h-8 text-[10px] font-semibold uppercase leading-4 tracking-wider text-slate-400 sm:min-h-4 sm:text-xs">{tile.label}</p>
               {loading || !summary ? (
-                <div className="mt-3 h-9 w-20 animate-pulse rounded bg-slate-100" />
+                <div className="mt-3 h-8 w-16 animate-pulse rounded bg-slate-100 sm:h-9 sm:w-20" />
               ) : (
-                <p className={`mt-3 text-3xl font-bold font-headline ${tile.valueClass}`}>
+                <p className={`mt-3 text-2xl font-bold font-headline sm:text-3xl ${tile.valueClass}`}>
                   {formatNumber(summary.users[tile.key])}
                 </p>
               )}
-              <p className="mt-2 text-[11px] text-slate-400">{tile.hint}</p>
+              <p className="mt-2 min-h-8 text-[10px] leading-4 text-slate-400 sm:min-h-0 sm:text-[11px]">{tile.hint}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Two column layout for charts and activity */}
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
         {/* Organization Status Chart */}
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+        <div className="min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="mb-4">
             <p className="text-sm font-semibold text-slate-900 font-headline">Organization Status Distribution</p>
             <p className="text-xs text-slate-400">Visual breakdown of tenant statuses</p>
@@ -276,9 +276,7 @@ export function PlatformDashboard() {
                   data={chartData}
                   cx="50%"
                   cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`}
-                  outerRadius={80}
+                  outerRadius={72}
                   fill="#8884d8"
                   dataKey="value"
                 >
@@ -287,31 +285,34 @@ export function PlatformDashboard() {
                   ))}
                 </Pie>
                 <Tooltip />
-                <Legend />
+                <Legend formatter={(value) => {
+                  const item = chartData.find((entry) => entry.name === value)
+                  return `${value} (${formatNumber(item?.value ?? 0)})`
+                }} />
               </PieChart>
             </ResponsiveContainer>
           )}
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+        <div className="min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="mb-4">
             <p className="text-sm font-semibold text-slate-900 font-headline">Quick Actions</p>
             <p className="text-xs text-slate-400">Common admin tasks</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {QUICK_ACTIONS.map((action) => (
               <Link
                 key={action.to}
                 to={action.to}
-                className="flex items-start gap-3 p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50 transition-colors group"
+                className="flex min-w-0 items-start gap-3 rounded-lg border border-slate-100 p-3 transition-colors hover:border-slate-200 hover:bg-slate-50 group"
               >
                 <span className="material-icons text-slate-400 group-hover:text-slate-600 text-[20px] mt-0.5">
                   {action.icon}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900 font-headline">{action.label}</p>
-                  <p className="text-xs text-slate-400">{action.desc}</p>
+                  <p className="text-xs leading-5 text-slate-400">{action.desc}</p>
                 </div>
               </Link>
             ))}
@@ -320,10 +321,10 @@ export function PlatformDashboard() {
       </div>
 
       {/* Activity Feed and Active Sessions */}
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
         {/* Recent Activity */}
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <div className="min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm">
+          <div className="flex flex-col gap-1 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-900 font-headline">Recent Activity</p>
               <p className="text-xs text-slate-400">Latest platform actions</p>
@@ -360,8 +361,8 @@ export function PlatformDashboard() {
                   <span className="material-icons text-slate-400 text-[18px] mt-0.5">history</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-slate-900 font-medium truncate">{log.action}</p>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
-                      <span>{log.actor_email ?? 'System'}</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                      <span className="max-w-full break-all">{log.actor_email ?? 'System'}</span>
                       <span>•</span>
                       <span>{formatDate(log.created_at)}</span>
                       {log.resource_type && (
@@ -415,8 +416,8 @@ export function PlatformDashboard() {
                   <span className="material-icons text-amber-500 text-[18px] mt-0.5">person_pin</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-slate-900 font-medium truncate">{session.platform_user_email}</p>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
-                      <span>→ {session.target_user_email}</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                      <span className="break-all">→ {session.target_user_email}</span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1 truncate">{session.reason}</p>
                     <p className="text-[10px] text-slate-400 mt-1">
@@ -431,10 +432,10 @@ export function PlatformDashboard() {
       </div>
 
       {/* Recent Organizations + Recent Notifications */}
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
         {/* Recent Organizations */}
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <div className="min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm">
+          <div className="flex flex-col gap-1 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-900 font-headline">Recent Organizations</p>
               <p className="text-xs text-slate-400">The five most recently created tenants</p>
@@ -456,7 +457,7 @@ export function PlatformDashboard() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[30rem] text-sm">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
                     <th className="px-4 py-3 font-semibold">Organization</th>
@@ -489,8 +490,8 @@ export function PlatformDashboard() {
         </div>
 
         {/* Recent Notifications */}
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <div className="min-w-0 rounded-xl border border-slate-100 bg-white shadow-sm">
+          <div className="flex flex-col gap-1 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-900 font-headline">Recent Notifications</p>
               <p className="text-xs text-slate-400">Latest platform broadcasts</p>
@@ -524,7 +525,7 @@ export function PlatformDashboard() {
                   <span className="material-icons text-blue-500 text-[18px] mt-0.5">campaign</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-slate-900 font-medium truncate">{notif.subject}</p>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
                       <span>{notif.audience_type}</span>
                       <span>•</span>
                       <span>{formatNumber(notif.total_recipients)} recipients</span>
