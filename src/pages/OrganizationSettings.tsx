@@ -1211,12 +1211,18 @@ function BillingSettings() {
           </span>
         </div>
         <p className="text-gray-600 mb-4">
-          Your plan renews on March 15, 2026
+          Plans are managed by Payforms. Contact support to upgrade or change your plan.
         </p>
-        <div className="flex gap-3">
-          <Button variant="secondary">Manage Subscription</Button>
-          <Button variant="ghost">View Invoices</Button>
-        </div>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            window.location.href =
+              'mailto:support@payforms.com.ng?subject=' +
+              encodeURIComponent(`Plan change request — ${entitlements?.plan_name ?? 'current'} plan`)
+          }}
+        >
+          Request Plan Change
+        </Button>
       </div>
 
       <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
