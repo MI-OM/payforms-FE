@@ -1168,8 +1168,27 @@ function BillingSettings() {
 
   const hardLimits = entitlements?.effective?.hard_limits ?? {}
 
+  const usageMetrics = [
+    { label: 'Contacts', used: usage?.contacts_total ?? 0, limit: hardLimits.contacts },
+    { label: 'Forms', used: usage?.forms_created ?? 0, limit: hardLimits.forms },
+    { label: 'Staff Seats', used: usage?.staff_users_total ?? 0, limit: hardLimits.staff_users },
+    { label: 'Submissions (this month)', used: usage?.submissions_this_month ?? 0, limit: hardLimits.monthly_submissions },
+    { label: 'Emails (this month)', used: usage?.email_sends_this_month ?? 0, limit: hardLimits.monthly_email_sends },
+    { label: 'Storage (GB)', used: usage?.storage_used_gb ?? 0, limit: hardLimits.storage_gb },
+  ]
+
+  const percentOf = (metric: { used: number; limit: number | undefined }) =>
+    metric.limit && metric.limit > 0 ? (metric.used / metric.limit) * 100 : 0
+
+  const atLimitMetrics = usageMetrics.filter((m) => percentOf(m) >= 100)
+  const nearLimitMetrics = usageMetrics.filter((m) => {
+    const p = percentOf(m)
+    return p >= 80 && p < 100
+  })
+
   const usageRow = (label: string, used: number, limit: number | undefined) => {
     const percent = limit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
+    const barColor = percent >= 100 ? 'bg-red-600' : percent >= 80 ? 'bg-amber-500' : 'bg-blue-600'
     return (
       <div>
         <div className="flex justify-between text-sm mb-1">
@@ -1179,7 +1198,7 @@ function BillingSettings() {
           </span>
         </div>
         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-          <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${percent}%` }} />
+          <div className={`h-full ${barColor} rounded-full transition-all`} style={{ width: `${percent}%` }} />
         </div>
       </div>
     )
@@ -1227,13 +1246,24 @@ function BillingSettings() {
 
       <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <h3 className="font-bold mb-4 text-gray-900">Usage</h3>
+        {(atLimitMetrics.length > 0 || nearLimitMetrics.length > 0) && (
+          <div className="mb-4 space-y-2">
+            {atLimitMetrics.length > 0 && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <span className="font-semibold">Plan limit reached:</span>{' '}
+                {atLimitMetrics.map((m) => m.label).join(', ')} — new usage will be blocked until you upgrade or the monthly counter resets.
+              </div>
+            )}
+            {nearLimitMetrics.length > 0 && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <span className="font-semibold">Approaching plan limit:</span>{' '}
+                {nearLimitMetrics.map((m) => `${m.label} (${Math.round(percentOf(m))}%)`).join(', ')}. Consider upgrading before you hit the cap.
+              </div>
+            )}
+          </div>
+        )}
         <div className="space-y-4">
-          {usageRow('Contacts', usage?.contacts_total ?? 0, hardLimits.contacts)}
-          {usageRow('Forms', usage?.forms_created ?? 0, hardLimits.forms)}
-          {usageRow('Staff Seats', usage?.staff_users_total ?? 0, hardLimits.staff_users)}
-          {usageRow('Submissions (this month)', usage?.submissions_this_month ?? 0, hardLimits.monthly_submissions)}
-          {usageRow('Emails (this month)', usage?.email_sends_this_month ?? 0, hardLimits.monthly_email_sends)}
-          {usageRow('Storage (GB)', usage?.storage_used_gb ?? 0, hardLimits.storage_gb)}
+          {usageMetrics.map((m) => usageRow(m.label, m.used, m.limit))}
         </div>
       </div>
     </div>
