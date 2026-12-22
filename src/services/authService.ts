@@ -54,6 +54,16 @@ export interface InviteRequest {
   email: string
 }
 
+export interface PendingInvitation {
+  id: string
+  email: string
+  first_name: string | null
+  last_name: string | null
+  role: 'ADMIN' | 'STAFF'
+  created_at: string
+  expires_at: string | null
+}
+
 export interface AcceptInviteRequest {
   token: string
   password: string
@@ -126,6 +136,10 @@ export const authService = {
 
   invite: async (data: InviteRequest): Promise<{ message: string }> => {
     return apiClient.post('/auth/invite', data)
+  },
+
+  getPendingInvitations: async (): Promise<{ data: PendingInvitation[]; total: number }> => {
+    return apiClient.get('/auth/invitations/pending')
   },
 
   acceptInvite: async (data: AcceptInviteRequest): Promise<LoginResponse> => {

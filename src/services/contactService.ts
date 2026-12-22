@@ -92,11 +92,18 @@ export interface ImportValidationResult {
   duplicates: number
   errors: number
   rows: ImportContactRow[]
+  import_id?: string
+  status?: string
+  total_count?: number
+  error_details?: { row_index: number; errors: string[] }[]
 }
 
 export interface Import {
   id: string
   status: string
+  total_count?: number
+  success_count?: number
+  failure_count?: number
   created_at: string
 }
 
@@ -154,7 +161,25 @@ export const contactService = {
   },
 
   validateImport: async (contacts: ImportContactRow[]): Promise<ImportValidationResult> => {
-    return apiClient.post('/contacts/imports/validate', { contacts })
+    const result = await apiClient.post<{
+      import_id: string
+      status: string
+      total_count: number
+      success_count: number
+      failure_count: number
+      errors: { row_index: number; errors: string[] }[]
+    }>('/contacts/imports/validate', { contacts })
+    const errorDetails = result.errors || []
+    return {
+      import_id: result.import_id,
+      status: result.status,
+      total_count: result.total_count,
+      valid: result.success_count,
+      errors: result.failure_count,
+      duplicates: errorDetails.filter((row) => row.errors.some((message) => /duplicate|already exists/i.test(message))).length,
+      rows: contacts,
+      error_details: errorDetails,
+    }
   },
 
   commitImport: async (importId: string): Promise<{

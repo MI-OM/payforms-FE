@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building, Users, Shield, Bell, Palette, CreditCard, Key, Upload, Eye, EyeOff, Check, AlertCircle, Image, Loader2, Copy, CheckCheck, X, Wallet } from 'lucide-react'
+import { Building, Users, Shield, Bell, Palette, CreditCard, Key, Upload, Eye, EyeOff, Check, AlertCircle, Image, Loader2, Copy, CheckCheck, X, Wallet, UserPlus, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -757,39 +757,83 @@ function NotificationsSettings() {
 }
 
 function TeamSettings() {
-  const navigate = useNavigate()
+  const [form, setForm] = useState({ name: '', email: '' })
+  const [inviting, setInviting] = useState(false)
+  const [pendingInvites, setPendingInvites] = useState<Awaited<ReturnType<typeof authService.getPendingInvitations>>['data']>([])
+
+  const loadPendingInvitations = async () => {
+    try {
+      const result = await authService.getPendingInvitations()
+      setPendingInvites(result.data || [])
+    } catch (error) {
+      toast({ title: 'Could not load pending invites', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
+    }
+  }
+
+  useEffect(() => { void loadPendingInvitations() }, [])
+
+  const sendInvitation = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const parts = form.name.trim().split(/\s+/)
+    if (!parts[0] || !form.email.trim()) return
+    setInviting(true)
+    try {
+      await authService.invite({ first_name: parts[0], last_name: parts.slice(1).join(' ') || parts[0], email: form.email.trim() })
+      await loadPendingInvitations()
+      setForm({ name: '', email: '' })
+      toast({ title: 'Invitation sent', description: `An invitation was sent to ${form.email.trim()}.` })
+    } catch (error) {
+      toast({ title: 'Invitation failed', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' })
+    } finally {
+      setInviting(false)
+    }
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="font-bold text-gray-900">Team Members</h3>
-          <p className="text-sm text-gray-500">Manage your organization team</p>
-        </div>
-        <Button onClick={() => navigate('/team/invite')}>Invite Member</Button>
+    <div className="space-y-7 text-[#17212b]">
+      <header>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2585d4]">Organization access</p>
+        <h2 className="mt-1 text-2xl font-bold tracking-tight">Invite Team Member</h2>
+        <p className="text-sm text-slate-500">Grant a teammate access to your organization’s administrative workspace.</p>
+      </header>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(230px,1fr)]">
+        <form onSubmit={sendInvitation} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Full name
+              <Input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="e.g. Julian Sterling" className="mt-2 h-10 bg-slate-50 text-sm normal-case tracking-normal" />
+            </label>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Email address
+              <Input required type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="julianne@company.com" className="mt-2 h-10 bg-slate-50 text-sm normal-case tracking-normal" />
+            </label>
+          </div>
+          <div className="mt-6">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Assign role</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex min-h-[76px] items-start gap-3 rounded-lg border-2 border-slate-900 bg-slate-950 p-4 text-white">
+                <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
+                <div><p className="text-sm font-semibold">Staff</p><p className="mt-1 text-[11px] leading-4 text-slate-300">Create forms, manage contacts, and view analytics.</p></div>
+              </div>
+              <div className="flex min-h-[76px] items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 text-slate-500" title="The current invitation service provisions Staff access.">
+                <Shield className="mt-0.5 h-4 w-4 shrink-0" />
+                <div><p className="text-sm font-semibold">Admin</p><p className="mt-1 text-[11px] leading-4">Admin role invitations are not available here yet.</p></div>
+              </div>
+            </div>
+          </div>
+          <div className="mt-5 flex justify-end"><Button type="submit" disabled={inviting} className="min-w-40 bg-black hover:bg-slate-800"><UserPlus className="mr-2 h-4 w-4" />{inviting ? 'Sending…' : 'Send Invitation'}</Button></div>
+        </form>
+
+        <aside className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="rounded-xl bg-[#061a2b] p-5 text-white shadow-sm"><ShieldCheck className="mb-4 h-5 w-5 text-sky-400" /><h3 className="font-semibold text-sky-400">Security Standards</h3><p className="mt-2 text-xs leading-5 text-slate-300">Invited members receive a unique link in encrypted transport. Their access follows your organization’s security policies.</p></div>
+          <div className="rounded-xl bg-slate-100 p-5"><div className="flex items-center gap-2 text-emerald-700"><ShieldCheck className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wider">Trust badge</span></div><p className="mt-3 text-xs leading-5 text-slate-600">All administrative actions are logged in the immutable system ledger.</p></div>
+        </aside>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b">
-            <tr>
-              <th className="px-3 py-3 text-left text-xs font-medium uppercase text-gray-500 sm:px-6">Name</th>
-              <th className="px-3 py-3 text-left text-xs font-medium uppercase text-gray-500 sm:px-6">Role</th>
-              <th className="px-3 py-3 text-left text-xs font-medium uppercase text-gray-500 sm:px-6">Status</th>
-              <th className="px-3 py-3 text-right text-xs font-medium uppercase text-gray-500 sm:px-6">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            <tr>
-              <td colSpan={4} className="px-6 py-12 text-center text-gray-500">
-                <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                <p className="text-sm">No team members yet.</p>
-                <p className="text-xs text-gray-400 mt-1">Click "Invite Member" to add staff to your organization.</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <section>
+        <div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Pending Invites</h3><span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{pendingInvites.length} outstanding</span></div>
+        {pendingInvites.length ? <ul className="space-y-2">{pendingInvites.map((invite) => { const sentDaysAgo = Math.floor((Date.now() - new Date(invite.created_at).getTime()) / 86400000); return <li key={invite.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:px-4"><div className="flex min-w-0 items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-indigo-700"><Users className="h-4 w-4" /></span><div className="min-w-0"><p className="truncate text-sm font-semibold">{[invite.first_name, invite.last_name].filter(Boolean).join(' ') || invite.email}</p><p className="truncate text-xs text-slate-500">{invite.email} · {invite.role}</p></div></div><div className="flex shrink-0 items-center gap-3 text-right"><span className="text-[9px] font-bold uppercase tracking-wide text-slate-500">Sent<br />{sentDaysAgo < 1 ? 'Today' : `${sentDaysAgo} days ago`}</span><span title={invite.expires_at ? `Expires ${new Date(invite.expires_at).toLocaleDateString()}` : 'Invitation pending'} className="h-2 w-2 rounded-full bg-rose-500" /></div></li> })}</ul> : <div className="rounded-lg border border-dashed border-slate-200 bg-white px-4 py-7 text-center text-sm text-slate-500">No pending invitations.</div>}
+      </section>
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-[10px] text-slate-500"><span className="inline-flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-emerald-500" />Ledger status: syncing</span><span>Invitations are recorded in the organization audit log</span></footer>
     </div>
   )
 }

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ChevronRight, ChevronDown, Plus, Search, Users, X, Check, Folder, FolderOpen, UserPlus, UserMinus, Loader2, RefreshCw, Send, DollarSign, Edit2, Trash2 } from 'lucide-react'
+import { ChevronRight, ChevronDown, Plus, Search, Users, X, Check, Folder, FolderOpen, UserPlus, UserMinus, Loader2, RefreshCw, Send, DollarSign, Edit2, Trash2, Download, ShieldCheck, Activity, MoreVertical, Filter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { groupService, type GroupTreeNode } from '@/services/groupService'
 import { contactService } from '@/services/contactService'
+import { auditService, type AuditLog } from '@/services/auditService'
 import { toast } from '@/components/ui/use-toast'
 
 interface GroupNode {
@@ -14,6 +15,7 @@ interface GroupNode {
   children?: GroupNode[]
   expanded?: boolean
   description?: string
+  created_at?: string
 }
 
 interface LocalContact {
@@ -36,16 +38,20 @@ export function GroupTreeView() {
   const [searchQuery, setSearchQuery] = useState('')
   const [totalContacts, setTotalContacts] = useState(0)
   const [totalGroups, setTotalGroups] = useState(0)
+  const [page, setPage] = useState(1)
+  const [recentAudit, setRecentAudit] = useState<AuditLog[]>([])
 
   const fetchTree = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
       // Fetch both group tree and contacts in parallel
-      const [data, contactsResponse] = await Promise.all([
+      const [data, contactsResponse, auditResponse] = await Promise.all([
         groupService.getGroupTree(),
-        contactService.getContacts({ limit: 1 })
+        contactService.getContacts({ limit: 1 }),
+        auditService.getAuditLogs({ limit: 5 }).catch(() => ({ data: [] }))
       ])
+      setRecentAudit((auditResponse.data || []).filter((item) => (item.entity_type || item.entity || '').toLowerCase().includes('group')).slice(0, 2))
       
       // Clean the tree data - fix escaped quotes in names and ensure proper hierarchy
       const cleanTree = (nodes: GroupTreeNode[]): GroupTreeNode[] => {
@@ -106,6 +112,7 @@ export function GroupTreeView() {
       id: node.id,
       name: node.name,
       description: node.description,
+      created_at: node.created_at,
       contactCount: node.contact_count || 0,
       children: node.children ? flattenTree(node.children) : undefined,
     }))
@@ -188,6 +195,14 @@ export function GroupTreeView() {
 
   const flattenedTree = flattenTree(tree)
   const filteredTree = filterTree(flattenedTree, searchQuery)
+  const allNodes = (() => {
+    const result: GroupNode[] = []
+    const visit = (nodes: GroupNode[]) => nodes.forEach((node) => { result.push(node); if (node.children?.length) visit(node.children) })
+    visit(filteredTree)
+    return result
+  })()
+  const pageSize = 10
+  const visibleNodes = allNodes.slice((page - 1) * pageSize, page * pageSize)
 
   if (loading) {
     return (
@@ -197,158 +212,13 @@ export function GroupTreeView() {
     )
   }
 
-  return (
-    <div className="py-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Groups</h1>
-          <p className="text-sm text-gray-500">Manage your contact groups</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={fetchTree} size="sm">
-            <RefreshCw className="h-4 w-4 mr-1" />
-            Refresh
-          </Button>
-          <Button onClick={() => navigate('/groups/new')} size="sm">
-            <Plus className="h-4 w-4 mr-1" />
-            New Group
-          </Button>
-        </div>
-      </div>
-
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-          {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-gray-100">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input 
-                placeholder="Search groups..." 
-                className="pl-10" 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="p-2 max-h-[500px] overflow-y-auto">
-            {filteredTree.length > 0 ? (
-              filteredTree.map(node => renderNode(node))
-            ) : (
-              <div className="text-center py-12 text-gray-500">
-                <Folder className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                <p className="font-medium">
-                  {searchQuery ? 'No groups match your search' : 'No groups yet'}
-                </p>
-                <p className="text-sm mt-1">
-                  {searchQuery ? 'Try a different search term' : 'Create your first group to get started'}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          {selectedGroup ? (
-            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 bg-gradient-to-r from-blue-500 to-blue-600">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                      <Folder className="h-5 w-5 text-white" />
-                    </div>
-                    <div className="truncate">
-                      <h3 className="font-bold text-white truncate">{selectedGroup.name}</h3>
-                      {selectedGroup.description && (
-                        <p className="text-xs text-white/80 truncate">{selectedGroup.description}</p>
-                      )}
-                    </div>
-                  </div>
-                  <button 
-                    onClick={() => setSelectedGroup(null)} 
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
-                  >
-                    <X className="h-4 w-4 text-white" />
-                  </button>
-                </div>
-              </div>
-              <div className="p-4">
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div className="bg-gray-50 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{selectedGroup.contactCount}</p>
-                    <p className="text-xs text-gray-500">Contacts</p>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{selectedGroup.children?.length || 0}</p>
-                    <p className="text-xs text-gray-500">Subgroups</p>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Button 
-                    variant="secondary" 
-                    className="w-full justify-start" 
-                    onClick={() => navigate(`/groups/${selectedGroup.id}`)}
-                  >
-                    <Edit2 className="h-4 w-4 mr-2" />
-                    Edit Group
-                  </Button>
-                  <Button 
-                    className="w-full justify-start" 
-                    onClick={() => navigate(`/groups/${selectedGroup.id}/contacts`)}
-                  >
-                    <Users className="h-4 w-4 mr-2" />
-                    Manage Contacts
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full justify-start" 
-                    onClick={() => navigate(`/groups/new?parent=${selectedGroup.id}`)}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Subgroup
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full justify-start text-blue-600 border-blue-200 hover:bg-blue-50"
-                    onClick={() => navigate(`/contacts/reminder?group=${selectedGroup.id}`)}
-                  >
-                    <Send className="h-4 w-4 mr-2" />
-                    Send Reminder
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl shadow-sm p-8 text-center">
-              <Folder className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">Select a group to view details</p>
-            </div>
-          )}
-
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 text-white">
-            <h4 className="font-bold mb-3 flex items-center gap-2">
-              <DollarSign className="h-4 w-4" />
-              Quick Stats
-            </h4>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-blue-100 text-sm">Total Groups</span>
-                <span className="font-bold">{totalGroups}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-blue-100 text-sm">Total Contacts</span>
-                <span className="font-bold">{totalContacts}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+  return <main className="mx-auto max-w-7xl space-y-5 py-4 text-[#17212b] sm:py-6">
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">Contacts　›　Groups</p><h1 className="mt-1 text-3xl font-bold tracking-tight">Groups Management</h1><p className="mt-1 max-w-xl text-xs text-slate-500">Centralized ledger of institutional structures. Manage departmental hierarchies and access groups with precision.</p></div><div className="flex gap-2"><Button variant="secondary" size="sm" onClick={() => navigate('/contacts/export')}><Download className="mr-2 h-3.5 w-3.5" />Export CSV</Button><Button size="sm" className="bg-black hover:bg-slate-800" onClick={() => navigate('/groups/new')}><Plus className="mr-2 h-3.5 w-3.5" />Create New Group</Button></div></header>
+    {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
+    <section className="grid gap-3 md:grid-cols-[112px_112px_minmax(240px,1fr)]"><div className="rounded-lg border border-slate-100 bg-white px-4 py-3 shadow-sm"><p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Total Groups</p><p className="mt-1 text-2xl font-bold">{totalGroups}</p></div><div className="rounded-lg border border-slate-100 bg-white px-4 py-3 shadow-sm"><p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Active Contacts</p><p className="mt-1 text-2xl font-bold">{totalContacts.toLocaleString()}</p></div><div className="flex items-center gap-2 rounded-lg border border-slate-100 bg-white p-3 shadow-sm"><div className="relative min-w-0 flex-1"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" /><Input className="h-9 border-0 bg-slate-50 pl-8 text-xs" placeholder="Search groups by name or institution…" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }} /></div><button type="button" className="rounded-md bg-slate-100 p-2 text-slate-500" aria-label="Group filters"><Filter className="h-4 w-4" /></button></div></section>
+    <section className="overflow-hidden rounded-lg border border-slate-100 bg-white shadow-sm"><div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left"><thead className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500"><tr><th className="px-4 py-3">Group Name</th><th className="px-4 py-3">Description</th><th className="px-4 py-3 text-right">Contacts</th><th className="px-4 py-3">Created Date</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{visibleNodes.length ? visibleNodes.map((node, index) => <tr key={node.id} className="hover:bg-slate-50"><td className="px-4 py-3"><button type="button" onClick={() => navigate(`/groups/${node.id}`)} className="flex items-center gap-3 text-left"><span className={`flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold ${['bg-sky-100 text-sky-800','bg-indigo-100 text-indigo-800','bg-emerald-100 text-emerald-800','bg-amber-100 text-amber-800'][index % 4]}`}>{node.name.slice(0, 2).toUpperCase()}</span><span><span className="block text-xs font-semibold">{node.name}</span><span className="block text-[8px] uppercase tracking-wider text-slate-400">{node.children?.length ? 'Parent group' : 'Contact group'}</span></span></button></td><td className="max-w-[220px] truncate px-4 py-3 text-[10px] text-slate-500">{node.description || '—'}</td><td className="px-4 py-3 text-right text-xs font-semibold">{node.contactCount.toLocaleString()}</td><td className="px-4 py-3 text-[10px] text-slate-600">{node.created_at ? new Date(node.created_at).toLocaleDateString() : '—'}</td><td className="px-4 py-3 text-right"><div className="inline-flex items-center gap-1"><button onClick={() => navigate(`/groups/${node.id}/contacts`)} title="Manage contacts" className="rounded p-1.5 text-slate-500 hover:bg-slate-100"><Users className="h-3.5 w-3.5" /></button><button onClick={() => navigate(`/groups/${node.id}`)} title="Edit group" className="rounded p-1.5 text-slate-500 hover:bg-slate-100"><Edit2 className="h-3.5 w-3.5" /></button><button onClick={() => navigate(`/groups/new?parent=${node.id}`)} title="Add subgroup" className="rounded p-1.5 text-slate-500 hover:bg-slate-100"><MoreVertical className="h-3.5 w-3.5" /></button></div></td></tr>) : <tr><td colSpan={5} className="px-4 py-12 text-center text-sm text-slate-500">{searchQuery ? 'No groups match your search.' : 'No groups yet. Create your first group to begin building a hierarchy.'}</td></tr>}</tbody></table></div><div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[9px] text-slate-500"><span>Showing {allNodes.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, allNodes.length)} of {allNodes.length} groups</span><div className="flex items-center gap-1"><button disabled={page === 1} onClick={() => setPage((value) => Math.max(1, value - 1))} className="rounded px-2 py-1 disabled:opacity-30">‹</button><span className="rounded bg-black px-2 py-1 text-white">{page}</span><button disabled={page * pageSize >= allNodes.length} onClick={() => setPage((value) => value + 1)} className="rounded px-2 py-1 disabled:opacity-30">›</button></div></div></section>
+    <section className="grid gap-4 lg:grid-cols-[150px_1fr]"><button onClick={() => navigate('/activity')} className="rounded-lg bg-sky-600 p-4 text-left text-white"><ShieldCheck className="mb-3 h-6 w-6 text-sky-200" /><span className="block text-sm font-bold">Security Auditing</span><span className="mt-1 block text-[9px] leading-4 text-sky-100">View group structure changes and institutional access modifications.</span><span className="mt-3 block text-[9px] font-bold uppercase tracking-wider">Open Audit Logs →</span></button><div className="rounded-lg border border-slate-100 bg-white p-4 shadow-sm"><div className="mb-3 flex items-center justify-between"><h3 className="text-xs font-semibold">Recent Hierarchy Updates</h3><button onClick={fetchTree} className="rounded-full bg-emerald-50 px-2 py-1 text-[8px] font-bold uppercase text-emerald-700">Live view</button></div><div className="space-y-3">{recentAudit.map((item) => <div key={item.id} className="flex items-start gap-2 text-[10px]"><Activity className="mt-0.5 h-3 w-3 text-sky-600" /><p><strong>{item.actor?.name || item.user?.name || item.user_email || 'System'}</strong> {item.action?.toLowerCase() || 'updated'} {item.entity_label || item.entity_details?.label || 'a group'}<span className="block text-[8px] uppercase text-slate-400">{item.created_at || item.timestamp ? new Date(item.created_at || item.timestamp!).toLocaleString() : 'Recent activity'}</span></p></div>)}{!recentAudit.length && <p className="text-[10px] text-slate-500">No recent group changes have been recorded.</p>}</div></div></section>
+  </main>
 }
 
 export function GroupContactsManagement() {

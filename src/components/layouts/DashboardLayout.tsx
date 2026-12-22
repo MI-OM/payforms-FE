@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { Sidebar } from './Sidebar'
 import { TopNav } from './TopNav'
@@ -17,6 +17,8 @@ import { toast } from '@/components/ui/use-toast'
 
 export function DashboardLayout() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const isContactsListPage = location.pathname === '/contacts'
   const { user, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [orgLogo, setOrgLogo] = useState<string | null>(null)
@@ -65,7 +67,7 @@ export function DashboardLayout() {
   const closeMobileMenu = () => setMobileMenuOpen(false)
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb]">
+    <div className={`bg-[#f7f9fb] ${isContactsListPage ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
       {/* Sidebar */}
       <Sidebar 
         organizationName={user?.organization_name || 'Payforms'}
@@ -79,7 +81,7 @@ export function DashboardLayout() {
       />
 
       {/* Main Content */}
-      <main className={`min-h-screen bg-[#f7f9fb] flex flex-col transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'}`}>
+      <main className={`bg-[#f7f9fb] flex flex-col transition-all duration-300 ${isContactsListPage ? 'h-full min-h-0 overflow-hidden' : 'min-h-screen'} ${sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'}`}>
         {/* Top Navigation */}
         <TopNav 
           user={user ?? undefined}
@@ -92,7 +94,7 @@ export function DashboardLayout() {
         )}
 
         {/* Page Content */}
-        <section className="flex-1 px-4 sm:px-6">
+        <section className={`flex-1 px-4 sm:px-6 ${isContactsListPage ? 'min-h-0 overflow-hidden' : ''}`}>
           <Outlet />
         </section>
       </main>

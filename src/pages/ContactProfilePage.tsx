@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LogoIcon } from '@/components/Logo'
 import { contactAuthService } from '@/services/contactAuthService'
-import { contactService } from '@/services/contactService'
-import { User, Mail, Phone, GraduationCap, Save, Loader2, Shield, Check, Key, X } from 'lucide-react'
+import { Loader2, Key, X } from 'lucide-react'
 
 interface ContactProfile {
   id: string
@@ -42,6 +40,7 @@ export function ContactProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [changingPassword, setChangingPassword] = useState(false)
   const [passwordError, setPasswordError] = useState('')
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -81,7 +80,7 @@ export function ContactProfilePage() {
   }
 
   const handleSave = async () => {
-    if (!contact) return
+    if (!contact) return false
     
     setSaving(true)
     setSaved(false)
@@ -99,9 +98,11 @@ export function ContactProfilePage() {
       setContact(updatedContact)
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
+      return true
     } catch (err) {
       console.error('Failed to update profile:', err)
       setError('Failed to save changes. Please try again.')
+      return false
     } finally {
       setSaving(false)
     }
@@ -154,283 +155,43 @@ export function ContactProfilePage() {
     )
   }
 
-  const contactName = contact ? [contact.first_name, contact.last_name].filter(Boolean).join(' ') : 'Student'
+  const contactName = contact ? [contact.first_name, contact.middle_name, contact.last_name].filter(Boolean).join(' ') : 'Student'
+  const assignedGroups = (contact as (ContactProfile & { groups?: { id: string; name: string }[] }) | null)?.groups ?? []
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] py-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
-        <p className="text-gray-500 mt-1">View and manage your profile information</p>
+    <main className="min-h-screen bg-[#f6f8fa] px-4 py-6 text-[#111827] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <header className="mb-7">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#188ace]">My account</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, {contact?.first_name || 'there'}.</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Manage your personal information, security credentials, and assigned groups.</p>
+        </header>
+        {error && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        <div className="grid gap-5 lg:grid-cols-3">
+          <section className="rounded-xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <h2 className="font-semibold">Personal Details</h2>
+              {editing ? <div className="flex gap-2"><button type="button" onClick={() => { setEditing(false); setFormData({ first_name: contact?.first_name || '', middle_name: contact?.middle_name || '', last_name: contact?.last_name || '', phone: contact?.phone || '' }) }} className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100">Cancel</button><button type="button" onClick={async () => { if (await handleSave()) setEditing(false) }} disabled={saving} className="rounded-md bg-black px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Saving…' : saved ? 'Saved' : 'Save Profile'}</button></div> : <button type="button" onClick={() => setEditing(true)} className="text-sm font-semibold text-[#188ace] hover:underline">Edit Profile</button>}
+            </div>
+            <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              <ProfileField label="Full name" value={editing ? [formData.first_name, formData.last_name].filter(Boolean).join(' ') : contactName} editing={editing} onChange={(value) => { const parts = value.trim().split(/\s+/); handleChange('first_name', parts[0] || ''); handleChange('last_name', parts.slice(1).join(' ')) }} />
+              <ProfileField label="Email address" value={contact?.email || '—'} />
+              <ProfileField label="Phone number" value={editing ? formData.phone : contact?.phone || 'Not provided'} editing={editing} onChange={(value) => handleChange('phone', value)} />
+              <ProfileField label="Student ID" value={contact?.student_id || contact?.external_id || 'Not provided'} />
+            </div>
+            {(contact?.guardian_name || contact?.guardian_email || contact?.guardian_phone) && <div className="mt-6 rounded-lg bg-slate-50 p-4"><p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Guardian</p><p className="text-sm">{[contact.guardian_name, contact.guardian_email, contact.guardian_phone].filter(Boolean).join(' · ')}</p></div>}
+          </section>
+          <section className="rounded-xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6"><h2 className="mb-5 font-semibold">Assigned Groups</h2>{assignedGroups.length ? <ul className="space-y-4">{assignedGroups.map((group, index) => <li key={group.id} className="flex items-center gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${index % 2 ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}`}>{group.name.slice(0, 1).toUpperCase()}</span><span className="text-sm font-medium">{group.name}</span></li>)}</ul> : <p className="text-sm text-slate-500">No groups assigned yet.</p>}<div className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Verified enrollment</div></section>
+        </div>
+        <section className="mt-5 rounded-xl bg-[#eef1f3] p-5 sm:p-6"><div className="grid gap-5 lg:grid-cols-[1fr_2fr] lg:items-center"><div><h2 className="font-semibold">Security Credentials</h2><p className="mt-2 max-w-sm text-xs leading-5 text-slate-600">Keep your account secure with a strong unique password. We recommend updating it regularly.</p></div><button type="button" onClick={() => setShowPasswordModal(true)} className="justify-self-start rounded-md bg-black px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 lg:justify-self-end">Update Password</button></div></section>
+        <section aria-label="Payforms message" className="relative mt-5 flex min-h-40 items-end overflow-hidden rounded-lg bg-gradient-to-br from-[#12394a] via-[#287b9d] to-[#b3d4dd] p-6 sm:min-h-52 sm:p-8"><div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'linear-gradient(145deg, transparent 35%, rgba(255,255,255,.8) 35.2%, transparent 35.8%), linear-gradient(8deg, rgba(10,30,40,.7) 0 18%, transparent 18.2%)' }} /><p className="relative max-w-sm text-xl font-bold leading-tight text-white drop-shadow sm:text-2xl">The space between precision and intent.</p></section>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4"><button type="button" onClick={() => navigate('/contact/2fa')} className="text-sm font-medium text-slate-600 hover:text-[#188ace]">Manage two-factor authentication</button><button type="button" onClick={handleLogout} disabled={isLoggingOut} className="text-sm font-medium text-red-600 hover:underline disabled:opacity-50">{isLoggingOut ? 'Logging out…' : 'Log out'}</button></div>
       </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
-          {error}
-        </div>
-      )}
-
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-              <User className="w-8 h-8 text-blue-600" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">{contactName}</h2>
-              <p className="text-sm text-gray-500">{contact?.email}</p>
-              {contact?.student_id && (
-                <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 bg-slate-100 text-slate-600 text-xs rounded-full">
-                  <GraduationCap className="w-3 h-3" />
-                  ID: {contact.student_id}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="p-6">
-          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <User className="w-5 h-5 text-gray-400" />
-            Personal Information
-          </h3>
-          
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
-                <input
-                  type="text"
-                  value={formData.first_name}
-                  onChange={(e) => handleChange('first_name', e.target.value)}
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Middle Name</label>
-                <input
-                  type="text"
-                  value={formData.middle_name}
-                  onChange={(e) => handleChange('middle_name', e.target.value)}
-                  placeholder="Optional"
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
-              <input
-                type="text"
-                value={formData.last_name}
-                onChange={(e) => handleChange('last_name', e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                <Mail className="w-4 h-4 inline mr-1 text-gray-400" />
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={contact?.email || ''}
-                disabled
-                className="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed"
-              />
-              <p className="text-xs text-gray-400 mt-1">Email cannot be changed</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                <Phone className="w-4 h-4 inline mr-1 text-gray-400" />
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => handleChange('phone', e.target.value)}
-                placeholder="+234 xxx xxx xxxx"
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-              />
-            </div>
-
-            {contact?.student_id && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  <GraduationCap className="w-4 h-4 inline mr-1 text-gray-400" />
-                  Student ID
-                </label>
-                <input
-                  type="text"
-                  value={contact.student_id}
-                  disabled
-                  className="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed"
-                />
-              </div>
-            )}
-
-            {contact?.external_id && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  <Shield className="w-4 h-4 inline mr-1 text-gray-400" />
-                  External ID
-                </label>
-                <input
-                  type="text"
-                  value={contact.external_id}
-                  disabled
-                  className="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed"
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="mt-6 pt-6 border-t border-gray-100 flex gap-3">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Saving...
-                </>
-              ) : saved ? (
-                <>
-                  <Check className="w-5 h-5" />
-                  Saved!
-                </>
-              ) : (
-                <>
-                  <Save className="w-5 h-5" />
-                  Save Changes
-                </>
-              )}
-            </button>
-            <button
-              onClick={() => setShowPasswordModal(true)}
-              className="flex items-center gap-2 px-6 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-            >
-              <Key className="w-5 h-5" />
-              Change Password
-            </button>
-          </div>
-        </div>
-
-        {/* Password Change Modal */}
-        {showPasswordModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl p-6 w-full max-w-md">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-lg">Change Password</h3>
-                <button onClick={() => setShowPasswordModal(false)} className="text-gray-400 hover:text-gray-600">
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <form onSubmit={handleChangePassword} className="space-y-4">
-                {passwordError && (
-                  <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
-                    {passwordError}
-                  </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    required
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                  />
-                </div>
-                <div className="flex gap-3 pt-2">
-                  <button type="button" className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors" onClick={() => setShowPasswordModal(false)}>
-                    Cancel
-                  </button>
-                  <button type="submit" disabled={changingPassword} className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50">
-                    {changingPassword ? 'Changing...' : 'Change Password'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {(contact?.guardian_name || contact?.guardian_email) && (
-          <div className="p-6 bg-gray-50 border-t border-gray-100">
-            <h3 className="font-semibold text-gray-900 mb-4">Guardian Information</h3>
-            <div className="space-y-2 text-sm">
-              {contact.guardian_name && (
-                <div className="flex gap-2">
-                  <span className="text-gray-500">Name:</span>
-                  <span className="text-gray-900">{contact.guardian_name}</span>
-                </div>
-              )}
-              {contact.guardian_email && (
-                <div className="flex gap-2">
-                  <span className="text-gray-500">Email:</span>
-                  <span className="text-gray-900">{contact.guardian_email}</span>
-                </div>
-              )}
-              {contact.guardian_phone && (
-                <div className="flex gap-2">
-                  <span className="text-gray-500">Phone:</span>
-                  <span className="text-gray-900">{contact.guardian_phone}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        <div className="p-6 bg-slate-50 border-t border-gray-100">
-          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Shield className="w-5 h-5 text-gray-400" />
-            Security
-          </h3>
-          <p className="text-sm text-gray-500 mb-4">
-            Protect your account with two-factor authentication
-          </p>
-          <button
-            onClick={() => navigate('/contact/2fa')}
-            className="px-6 py-2.5 bg-blue-100 text-blue-700 rounded-lg font-medium hover:bg-blue-200 transition-colors flex items-center gap-2"
-          >
-            <Shield className="w-4 h-4" />
-            Manage 2FA
-          </button>
-        </div>
-
-        <div className="p-6 bg-gray-50 border-t border-gray-100 flex gap-3">
-          <button
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="px-6 py-2.5 bg-red-100 text-red-700 rounded-lg font-medium hover:bg-red-200 transition-colors disabled:opacity-50"
-          >
-            {isLoggingOut ? 'Logging out...' : 'Logout'}
-          </button>
-        </div>
-      </div>
-    </div>
+      {showPasswordModal && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"><div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"><div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-bold">Update password</h3><button type="button" onClick={() => setShowPasswordModal(false)} aria-label="Close" className="text-slate-400 hover:text-slate-700"><X className="h-5 w-5" /></button></div><form onSubmit={handleChangePassword} className="space-y-4">{passwordError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">{passwordError}</div>}{[['Current password', currentPassword, setCurrentPassword], ['New password', newPassword, setNewPassword], ['Confirm new password', confirmPassword, setConfirmPassword]].map(([label, value, setter]) => <label key={label as string} className="block text-xs font-semibold uppercase tracking-wide text-slate-600">{label as string}<input type="password" value={value as string} onChange={(event) => (setter as (value: string) => void)(event.target.value)} required className="mt-1.5 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm normal-case tracking-normal outline-none focus:border-[#188ace]" /></label>)}<button type="submit" disabled={changingPassword} className="w-full rounded-md bg-black px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{changingPassword ? 'Updating…' : 'Update Password'}</button></form></div></div>}
+    </main>
   )
+}
+
+function ProfileField({ label, value, editing = false, onChange }: { label: string; value: string; editing?: boolean; onChange?: (value: string) => void }) {
+  return <label className="block min-w-0"><span className="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-slate-500">{label}</span>{editing && onChange ? <input value={value} onChange={(event) => onChange(event.target.value)} className="w-full border-0 border-b border-slate-200 bg-transparent px-0 py-1 text-sm font-medium outline-none focus:border-[#188ace]" /> : <span className="block truncate text-sm font-medium text-slate-800">{value}</span>}</label>
 }

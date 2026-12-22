@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { reportService, type ReportSummary, type FormPerformance, type AnalyticsData } from '@/services/reportService'
 import { paymentService, type Transaction } from '@/services/paymentService'
 import { formService, type Form } from '@/services/formService'
+import { contactService } from '@/services/contactService'
 import { auditService, type AuditLog } from '@/services/auditService'
 import { toast } from '@/components/ui/use-toast'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts'
@@ -39,6 +40,7 @@ export function AdminDashboardContent() {
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [topForms, setTopForms] = useState<FormPerformance[]>([])
   const [forms, setForms] = useState<Form[]>([])
+  const [isEmptyOrganization, setIsEmptyOrganization] = useState(false)
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([])
   const [pendingStats, setPendingStats] = useState<{ count: number; amount: number }>({ count: 0, amount: 0 })
   const [loading, setLoading] = useState(true)
@@ -50,12 +52,13 @@ export function AdminDashboardContent() {
         setLoading(true)
         setError(null)
         
-        const [summaryData, analyticsData, txnData, performanceData, formsData, auditData] = await Promise.all([
+        const [summaryData, analyticsData, txnData, performanceData, formsData, contactsData, pendingData, auditData] = await Promise.all([
           reportService.getSummary().catch(() => null),
           reportService.getAnalytics().catch(() => null),
-          paymentService.getTransactions({ limit: 15 }).catch(() => ({ data: [] })),
+          paymentService.getTransactions({ limit: 15 }),
           reportService.getFormsPerformance().catch(() => ({ data: [] })),
-          formService.getForms({ limit: 100 }).catch(() => ({ data: [], total: 0, page: 1, limit: 100, totalPages: 0 })),
+          formService.getForms({ limit: 100 }),
+          contactService.getContacts({ page: 1, limit: 1 }),
           paymentService.getTransactions({ limit: 1000, status: 'PENDING' }).catch(() => ({ data: [] })),
           auditService.getAuditLogs({ limit: 5 }).catch(() => ({ data: [] }))
         ])
@@ -66,6 +69,11 @@ export function AdminDashboardContent() {
         setTopForms(performanceData.data || [])
         setForms(formsData.data || [])
         setAuditLogs(auditData.data || [])
+        setIsEmptyOrganization(
+          (formsData.total ?? formsData.data?.length ?? 0) === 0 &&
+          (contactsData.total ?? contactsData.data?.length ?? 0) === 0 &&
+          (txnData.total ?? txnData.data?.length ?? 0) === 0
+        )
         
         // Calculate pending stats from analytics or fetched pending transactions
         const pendingFromAnalytics = analyticsData?.payment_status_breakdown?.find(s => s.status === 'PENDING')
@@ -76,7 +84,7 @@ export function AdminDashboardContent() {
           })
         } else {
           // Fallback: calculate from fetched pending transactions
-          const pendingTxns = txnData.data || []
+          const pendingTxns = pendingData.data || []
           const pendingCount = pendingTxns.filter((t: any) => t.status?.toUpperCase() === 'PENDING').length
           const pendingAmount = pendingTxns.filter((t: any) => t.status?.toUpperCase() === 'PENDING')
             .reduce((sum: number, t: any) => sum + parseFloat(t.amount_paid || t.amount || 0), 0)
@@ -139,8 +147,6 @@ export function AdminDashboardContent() {
     })) || []
   }, [analytics?.payments_by_day])
 
-  const hasNoData = !summary && transactions.length === 0 && forms.length === 0
-
   return (
     <>
       {loading && (
@@ -155,9 +161,9 @@ export function AdminDashboardContent() {
         </div>
       )}
       
-      {!loading && hasNoData ? (
+      {!loading && !error && isEmptyOrganization ? (
         <EmptyState />
-      ) : !loading ? (
+      ) : !loading && !error ? (
         <LiveDashboard 
           summary={summary}
           analytics={analytics}
@@ -182,7 +188,7 @@ function EmptyState() {
       <header className="mb-12">
         <div className="flex flex-col gap-2">
           <span className="text-xs font-bold uppercase tracking-widest text-[#188ace]">Overview</span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-[#191c1e]">Welcome to Payforms.</h1>
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter text-[#191c1e]">Welcome, Architect.</h1>
           <p className="text-lg text-[#45464d] max-w-2xl leading-relaxed">Your architectural ledger is ready to capture transactions. Start by deploying your first precision-engineered payment form.</p>
         </div>
       </header>

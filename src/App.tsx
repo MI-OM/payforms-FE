@@ -71,7 +71,7 @@ import { GroupTreeView, GroupContactsManagement } from '@/pages/GroupScreens'
 import { ContactExport, ContactDetailsView, AssignGroupsToContact, ImportValidationReview, ContactsList } from '@/pages/ContactScreens'
 import { ContactsManagement } from '@/pages/ContactsManagement'
 import { AddNewContactPage } from '@/pages/AddNewContactPage'
-import { ImportContactsPage } from '@/pages/ImportContactsPage'
+import { ImportContactsPage, BulkContactImportsPage } from '@/pages/ImportContactsPage'
 import { TransactionHistory, TransactionExport } from '@/pages/TransactionScreens'
 import { WebhookManagement, WebhookLogs, WidgetConfiguration } from '@/pages/WebhookAndWidgetScreens'
 import { ScheduledNotifications, NotificationHistory, AuditLogs, PaymentAuditTrail, ReportsExport } from '@/pages/NotificationAuditReportScreens'
@@ -241,6 +241,7 @@ function App() {
           <Route path="/contacts/export" element={<ContactExport />} />
           <Route path="/contacts/new" element={<AddNewContactPage />} />
           <Route path="/contacts/import" element={<ImportContactsPage />} />
+          <Route path="/contacts/imports" element={<BulkContactImportsPage />} />
           <Route path="/contacts/:id" element={<ContactProfileManagement />} />
           <Route path="/contacts/:id/details" element={<ContactDetailsView />} />
           <Route path="/contacts/:id/edit" element={<EditContactView />} />

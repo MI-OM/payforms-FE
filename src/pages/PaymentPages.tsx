@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { publicFormService, type PublicForm } from '@/services/formService'
 import { type Transaction } from '@/services/paymentService'
-import { contactService } from '@/services/contactService'
-import { organizationService } from '@/services/organizationService'
+import { contactService, type Contact } from '@/services/contactService'
+import { organizationService, type Organization } from '@/services/organizationService'
 import { reportService } from '@/services/reportService'
 import { contactAuthService } from '@/services/contactAuthService'
 import { contactAuth } from '@/lib/contactAuth'
@@ -65,6 +65,23 @@ function getStoredReceiptData(): StoredReceiptData | null {
     return JSON.parse(storedData) as StoredReceiptData
   } catch (e) {
     console.error('Failed to parse stored receipt data', e)
+    return null
+  }
+}
+
+async function getImageDataUrl(url?: string): Promise<string | null> {
+  if (!url) return null
+  try {
+    const response = await fetch(url)
+    if (!response.ok) return null
+    const blob = await response.blob()
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Invalid image data'))
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(blob)
+    })
+  } catch {
     return null
   }
 }
@@ -1352,6 +1369,7 @@ export function OfficialPaymentReceipt() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const storedReceipt = getStoredReceiptData()
+  const checkoutOrganizationName = sessionStorage.getItem('pending_payment_organization')?.trim()
   const transaction: Partial<Transaction> | null = storedReceipt
     ? {
         reference: storedReceipt.reference,
@@ -1368,7 +1386,7 @@ export function OfficialPaymentReceipt() {
     : null
   const formTitle = storedReceipt?.form_title || 'Payment'
   const organization = {
-    name: storedReceipt?.organization_name || 'Payforms',
+    name: storedReceipt?.organization_name?.trim() || checkoutOrganizationName || 'Payforms',
     logo_url: storedReceipt?.organization_logo,
     email: storedReceipt?.organization_email,
     phone: storedReceipt?.organization_phone,
@@ -1386,33 +1404,49 @@ export function OfficialPaymentReceipt() {
     ? new Date(paidAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     const doc = new jsPDF()
     const pageWidth = doc.internal.pageSize.getWidth()
     const margin = 20
     let y = 20
+    const payformsLogo = await getImageDataUrl('/Payforms.png')
+    const organizationLogo = await getImageDataUrl(organization.logo_url)
 
-    doc.setFontSize(10)
-    doc.setTextColor(100)
-    doc.text('OFFICIAL RECEIPT', pageWidth / 2, y, { align: 'center' })
-    y += 10
+    if (payformsLogo) {
+      const dimensions = doc.getImageProperties(payformsLogo)
+      const logoWidth = 42
+      doc.addImage(payformsLogo, dimensions.fileType, margin, y, logoWidth, logoWidth * dimensions.height / dimensions.width)
+    } else {
+      doc.setTextColor(0, 80, 120)
+      doc.setFontSize(16)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Payforms', margin, y + 10)
+    }
 
-    doc.setFillColor(0, 0, 0)
-    doc.rect(margin, y, 170, 40, 'F')
-    y += 5
-
-    doc.setTextColor(255, 255, 255)
-    doc.setFontSize(18)
-    doc.text(organizationName, margin + 10, y + 15)
-    doc.setFontSize(8)
-    doc.text('Organization', margin + 10, y + 25)
-
-    doc.setTextColor(255, 255, 255)
-    doc.setFontSize(14)
-    doc.text('PAYMENT RECEIPT', pageWidth - margin - 10, y + 15, { align: 'right' })
-    doc.setFontSize(8)
-    doc.text('Verified Transaction', pageWidth - margin - 10, y + 25, { align: 'right' })
-    y += 50
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(15, 23, 42)
+    doc.setFontSize(15)
+    doc.text('OFFICIAL RECEIPT', pageWidth - margin, y + 8, { align: 'right' })
+    if (organizationLogo) {
+      const dimensions = doc.getImageProperties(organizationLogo)
+      const logoWidth = 12
+      const logoHeight = logoWidth * dimensions.height / dimensions.width
+      const orgTextWidth = 75
+      const orgTextX = pageWidth - margin - orgTextWidth
+      doc.addImage(organizationLogo, dimensions.fileType, orgTextX - logoWidth - 4, y + 15, logoWidth, Math.min(logoHeight, 12))
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(9)
+      doc.text(organizationName, pageWidth - margin, y + 22, { align: 'right', maxWidth: orgTextWidth })
+    } else {
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(9)
+      doc.text(organizationName, pageWidth - margin, y + 20, { align: 'right' })
+    }
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(0, 100, 0)
+    doc.setFontSize(7)
+    doc.text('VERIFIED TRANSACTION', pageWidth - margin, y + 29, { align: 'right' })
+    y += 45
 
     if (organization?.email || organization?.phone || organization?.address) {
       doc.setTextColor(80, 80, 80)
@@ -1558,34 +1592,25 @@ export function OfficialPaymentReceipt() {
       </header>
       
       <main className="min-h-screen py-12 px-4 md:px-0">
-        <div className="print-container max-w-[850px] mx-auto bg-white shadow-[0_0_40px_rgba(25,28,30,0.04)] rounded-xl overflow-hidden p-12 relative min-h-[1100px] flex flex-col border border-[#c6c6cd]/15">
+        <div className="print-container max-w-[850px] mx-auto bg-white shadow-[0_0_40px_rgba(25,28,30,0.04)] rounded-xl overflow-hidden p-5 sm:p-8 md:p-12 relative min-h-[850px] sm:min-h-[1000px] md:min-h-[1100px] flex flex-col border border-[#c6c6cd]/15">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-[0.03] rotate-[-15deg]">
             <MaterialIcon name="verified" className="w-96 h-96" filled />
           </div>
           
-          <div className="flex justify-between items-start mb-20 relative z-10">
-            <div className="flex items-center gap-4">
-              {organization?.logo_url ? (
-                <img 
-                  src={organization.logo_url} 
-                  alt={organizationName}
-                  className="w-12 h-12 object-contain rounded-lg"
-                />
-              ) : (
-                <div className="w-12 h-12 bg-[#000] flex items-center justify-center rounded-lg">
-                  <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor">
-                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
-                  </svg>
+          <div className="flex flex-col gap-6 sm:flex-row sm:justify-between sm:items-start mb-10 sm:mb-14 md:mb-20 relative z-10">
+            <img src="/Payforms.png" alt="Payforms" className="h-10 w-36 object-contain object-left" />
+            <div className="flex flex-col items-start gap-3 sm:items-end sm:text-right">
+              <h2 className="font-['Manrope'] font-black text-3xl sm:text-4xl tracking-tighter text-[#191c1e]">OFFICIAL RECEIPT</h2>
+              <div className="flex items-center gap-3 sm:justify-end max-w-full">
+                {organization?.logo_url && (
+                  <img src={organization.logo_url} alt="" className="w-10 h-10 shrink-0 object-contain rounded-lg" />
+                )}
+                <div className="min-w-0">
+                  <h1 className="font-['Manrope'] font-extrabold text-base sm:text-lg tracking-tight text-[#191c1e] break-words">{organizationName}</h1>
+                  <p className="text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d]">Organization</p>
                 </div>
-              )}
-              <div>
-                <h1 className="font-['Manrope'] font-extrabold text-2xl tracking-tighter text-[#191c1e]">{organizationName}</h1>
-                <p className="text-xs font-['Inter'] uppercase tracking-widest text-[#45464d]">Organization</p>
               </div>
-            </div>
-            <div className="text-right">
-              <h2 className="font-['Manrope'] font-black text-4xl tracking-tighter text-[#191c1e] mb-1">OFFICIAL RECEIPT</h2>
-              <div className="inline-block px-3 py-1 bg-[#002113] rounded-md">
+              <div className="px-2 sm:px-3 py-1 bg-[#002113] rounded-md">
                 <span className="text-[10px] font-['Inter'] uppercase tracking-[0.1em] text-[#009668] font-bold flex items-center gap-1">
                   <MaterialIcon name="lock" className="w-4 h-4" filled />
                   Verified Protocol Entry
@@ -1594,7 +1619,7 @@ export function OfficialPaymentReceipt() {
             </div>
           </div>
           
-          <div className="grid grid-cols-2 gap-16 mb-16 relative z-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 md:gap-16 mb-10 sm:mb-12 md:mb-16 relative z-10">
             <div className="space-y-6">
               <div>
                 <h3 className="text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d] mb-3 border-b border-[#c6c6cd]/15 pb-1">Bill To</h3>
@@ -1607,12 +1632,12 @@ export function OfficialPaymentReceipt() {
             </div>
             <div className="space-y-6">
               <div>
-                <h3 className="text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d] mb-3 border-b border-[#c6c6cd]/15 pb-1 text-right">Transaction Details</h3>
-                <div className="grid grid-cols-2 gap-y-2 text-right">
+                <h3 className="text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d] mb-3 border-b border-[#c6c6cd]/15 pb-1 text-left sm:text-right">Transaction Details</h3>
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-3 gap-y-2 text-left sm:text-right">
                   <span className="text-sm font-['Inter'] text-[#45464d]">Date</span>
                   <span className="text-sm font-['Manrope'] font-bold text-[#191c1e]">{date}</span>
                   <span className="text-sm font-['Inter'] text-[#45464d]">Reference</span>
-                  <span className="text-sm font-['Manrope'] font-bold text-[#191c1e]">{reference}</span>
+                  <span className="break-all text-sm font-['Manrope'] font-bold text-[#191c1e]">{reference}</span>
                   <span className="text-sm font-['Inter'] text-[#45464d]">Method</span>
                   <span className="text-sm font-['Manrope'] font-bold text-[#191c1e]">
                     {getPaymentMethodLabel(transaction?.payment_method)}
@@ -1626,17 +1651,17 @@ export function OfficialPaymentReceipt() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#f2f4f6]">
-                  <th className="px-6 py-4 text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d]">Description</th>
-                  <th className="px-6 py-4 text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d] text-right">Amount</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d]">Description</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 text-[10px] font-['Inter'] uppercase tracking-widest text-[#45464d] text-right">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#c6c6cd]/5">
                 <tr className="hover:bg-[#f2f4f6] transition-colors group">
-                  <td className="px-6 py-6">
+                  <td className="px-3 py-4 sm:px-6 sm:py-6">
                     <p className="font-['Manrope'] font-semibold text-[#191c1e]">{formTitle}</p>
                     <p className="text-xs text-[#45464d] mt-1">Payment for {formTitle} - Reference: {reference}</p>
                   </td>
-                  <td className="px-6 py-6 text-right font-['Manrope'] font-bold text-[#191c1e]">₦{amount.toLocaleString()}</td>
+                  <td className="px-3 py-4 sm:px-6 sm:py-6 text-right font-['Manrope'] font-bold text-[#191c1e]">₦{amount.toLocaleString()}</td>
                 </tr>
               </tbody>
             </table>
@@ -1663,7 +1688,7 @@ export function OfficialPaymentReceipt() {
               <MaterialIcon name="verified_user" className="w-8 h-8 text-[#009668]" filled />
             </div>
             <p className="text-sm font-['Inter'] text-[#45464d] max-w-md mx-auto leading-relaxed">
-              This document serves as an official ledger entry for Payforms. This record is immutable and verified against transaction {reference}.
+              This document serves as an official receipt issued by {organizationName}. This record is verified against transaction {reference}.
             </p>
             <div className="mt-8">
               <img
@@ -1705,8 +1730,8 @@ export function OfficialPaymentReceipt() {
 export function PaymentReminderEmailTemplate() {
   const { id } = useParams<{ id?: string }>()
   const [loading, setLoading] = useState(true)
-  const [contact, setContact] = useState<{ first_name?: string; last_name?: string; email: string } | null>(null)
-  const [organization, setOrganization] = useState<{ name: string } | null>(null)
+  const [contact, setContact] = useState<Contact | null>(null)
+  const [organization, setOrganization] = useState<Organization | null>(null)
   const [pendingAmount, setPendingAmount] = useState(0)
   const [dueDate, setDueDate] = useState('')
 
@@ -1758,30 +1783,30 @@ export function PaymentReminderEmailTemplate() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] p-8">
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-          <div className="bg-[#000] p-8 text-center">
-            <h1 className="text-white text-2xl font-bold font-['Manrope']">Payment Reminder</h1>
+    <div className="min-h-screen bg-[#f3f6f9] px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-xl">
+        <header className="mb-4 flex items-center justify-between px-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {organization?.logo_url ? <img src={organization.logo_url} alt="" className="h-7 max-w-32 object-contain" /> : <span className="grid h-7 w-7 place-items-center rounded bg-[#071b2b] text-xs font-black text-white">{organizationName.slice(0, 1).toUpperCase()}</span>}
+            <span className="truncate text-xs font-bold uppercase tracking-wider text-[#071b2b]">{organizationName}</span>
           </div>
-          <div className="p-8">
-            <p className="mb-4 font-['Inter']">Dear {contactName},</p>
-            <p className="mb-4 font-['Inter']">
-              This is a friendly reminder that your outstanding balance of <strong>₦{pendingAmount.toLocaleString()}</strong> for {organizationName} is due soon.
-            </p>
-            <div className="bg-[#f2f4f6] rounded-lg p-4 mb-6">
-              <p className="text-sm text-[#45464d] font-['Inter']">Outstanding Balance</p>
-              <p className="text-2xl font-bold font-['Manrope'] text-[#191c1e]">₦{pendingAmount.toLocaleString()}</p>
-            </div>
-            <div className="bg-[#f2f4f6] rounded-lg p-4 mb-6">
-              <p className="text-sm text-[#45464d] font-['Inter']">Payment Deadline</p>
-              <p className="text-lg font-bold font-['Manrope'] text-[#191c1e]">{dueDate}</p>
-            </div>
-            <Button className="w-full font-['Manrope']" onClick={() => window.open('/', '_blank')}>
-              Pay Now
-            </Button>
+          <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Payment notice</span>
+        </header>
+        <main className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h1 className="text-3xl font-extrabold leading-[1.05] tracking-tight text-[#071b2b] sm:text-4xl">Outstanding<br />Balance.</h1>
+          <p className="mt-3 max-w-sm text-xs leading-5 text-slate-600">Formal notice regarding an outstanding payment to {organizationName}.</p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="min-w-0 rounded-md bg-slate-100 p-3"><p className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Contact</p><p className="mt-1 truncate text-xs font-semibold text-[#071b2b]">{contactName}</p></div>
+            <div className="min-w-0 rounded-md bg-slate-100 p-3"><p className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Reference</p><p className="mt-1 truncate text-xs font-semibold text-[#071b2b]">{contact?.student_id || contact?.external_id || id?.slice(0, 12).toUpperCase() || '—'}</p></div>
           </div>
-        </div>
+          <div className="mt-3 rounded-md bg-[#071b2b] p-4 text-white sm:p-5">
+            <div className="flex items-center justify-between gap-4"><span className="text-[8px] font-bold uppercase tracking-[0.15em] text-sky-200">Total outstanding amount</span><span className="rounded-full bg-emerald-950 px-2 py-1 text-[7px] font-bold uppercase tracking-wide text-emerald-300">Secure ledger</span></div>
+            <p className="mt-2 text-2xl font-extrabold tracking-tight">₦{pendingAmount.toLocaleString()}</p>
+          </div>
+          <div className="py-6 text-center"><h2 className="text-sm font-bold text-slate-900">Payment Due</h2><p className="mt-1 text-[11px] text-slate-500">Outstanding balance with {organizationName}</p><Button className="mt-4 min-w-32 bg-black font-['Manrope'] hover:bg-slate-800" onClick={() => window.open('/', '_blank')}>Pay Now</Button><p className="mt-3 text-[9px] text-slate-500">Payment deadline: {dueDate}</p></div>
+          <p className="border-t border-slate-100 pt-4 text-[10px] leading-4 text-slate-500">If you have already paid or believe this notice is incorrect, contact {organizationName}{organization?.email ? ` at ${organization.email}` : ''}.</p>
+        </main>
+        <footer className="mt-4 rounded bg-slate-200/70 px-4 py-3 text-center text-[8px] font-medium uppercase tracking-[0.12em] text-slate-500">Secure payment notice · {organizationName}</footer>
       </div>
     </div>
   )

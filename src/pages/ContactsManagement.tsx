@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
-import { Download, Search, Filter, Plus, Loader2, Upload, Edit, FolderInput, Mail, Trash2, X, AlertTriangle, Send } from 'lucide-react'
+import { Download, Search, Filter, Plus, Loader2, Upload, Edit, FolderInput, Mail, Trash2, X, AlertTriangle, Send, Info, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { contactService, type Contact, type PaginatedResponse } from '@/services/contactService'
@@ -67,6 +67,9 @@ export function ContactsManagement() {
   const [error, setError] = useState<string | null>(null)
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
+  const [relocationOpen, setRelocationOpen] = useState(false)
+  const [relocationGroupId, setRelocationGroupId] = useState('')
+  const [relocating, setRelocating] = useState(false)
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
@@ -319,6 +322,26 @@ export function ContactsManagement() {
     }
   }
 
+  const handleRelocate = async () => {
+    if (!relocationGroupId || selectedContactIds.length === 0) return
+    setRelocating(true)
+    try {
+      for (const contactId of selectedContactIds) {
+        await contactService.assignGroups(contactId, [relocationGroupId])
+      }
+      toast({ title: 'Contacts relocated', description: `${selectedContactIds.length} contact${selectedContactIds.length === 1 ? '' : 's'} moved to the selected group.` })
+      setRelocationOpen(false)
+      setRelocationGroupId('')
+      setSelectedContactIds([])
+      await Promise.all([fetchContacts(), fetchGroups()])
+    } catch (err) {
+      console.error('Failed to relocate contacts:', err)
+      toast({ title: 'Relocation failed', description: 'Some contacts could not be moved. Please review their group assignments and try again.', variant: 'destructive' })
+    } finally {
+      setRelocating(false)
+    }
+  }
+
   const flattenGroups = (nodes: GroupTreeNode[]): Group[] => {
     const result: Group[] = []
     const flatten = (items: GroupTreeNode[]) => {
@@ -336,27 +359,27 @@ export function ContactsManagement() {
   const allGroups = flattenGroups(groups)
 
   return (
-    <div className="min-h-screen py-4 lg:py-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 lg:mb-10 gap-4 lg:gap-6">
-        <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#191c1e] mb-2">Contacts</h1>
-          <p className="text-[#45464d] max-w-md">Manage your organization's members, assign groups, and track financial balances with precision.</p>
+    <div className="flex h-full min-h-0 flex-col gap-3 py-3 sm:gap-4 lg:py-5">
+      <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="mb-1 text-2xl font-extrabold tracking-tight text-[#191c1e] sm:text-3xl">Contacts</h1>
+          <p className="max-w-md text-sm text-[#45464d] sm:text-base">Manage your organization's members, assign groups, and track financial balances.</p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/contacts/import">
-            <Button variant="secondary" className="bg-[#eceef0] text-[#191c1e] font-semibold px-5 py-2.5 rounded-md flex items-center gap-2 hover:bg-[#d8dadc] transition-colors">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+          <Link to="/contacts/import" className="min-w-0">
+            <Button variant="secondary" className="w-full bg-[#eceef0] px-3 font-semibold text-[#191c1e] transition-colors hover:bg-[#d8dadc] sm:w-auto sm:px-4">
               <Upload className="h-4 w-4" />
-              Import Contacts
+              <span className="truncate">Import</span>
             </Button>
           </Link>
-          <Link to={selectedContactIds.length > 0 ? `/contacts/reminder?ids=${selectedContactIds.join(',')}` : '/contacts/reminder'}>
-            <Button variant="secondary" className="bg-[#002113] text-white font-semibold px-5 py-2.5 rounded-md flex items-center gap-2 hover:bg-[#003d20] transition-colors">
+          <Link to={selectedContactIds.length > 0 ? `/contacts/reminder?ids=${selectedContactIds.join(',')}` : '/contacts/reminder'} className="min-w-0">
+            <Button variant="secondary" className="w-full bg-[#002113] px-3 font-semibold text-white transition-colors hover:bg-[#003d20] sm:w-auto sm:px-4">
               <Send className="h-4 w-4" />
-              Send Reminder
+              <span className="truncate">Reminder</span>
             </Button>
           </Link>
-          <Link to={selectedGroupId || filters.group_id ? `/contacts/new?group=${selectedGroupId || filters.group_id}` : '/contacts/new'}>
-            <Button className="bg-black text-white font-semibold px-5 py-2.5 rounded-md flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <Link to={selectedGroupId || filters.group_id ? `/contacts/new?group=${selectedGroupId || filters.group_id}` : '/contacts/new'} className="col-span-2 sm:col-span-1">
+            <Button className="w-full bg-black font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto">
               <Plus className="h-4 w-4" />
               New Contact
             </Button>
@@ -364,17 +387,17 @@ export function ContactsManagement() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 mb-6 lg:mb-10">
-        {/* Sidebar - shows below on mobile, left on desktop */}
-        <div className="order-2 lg:order-1 lg:col-span-3 space-y-4 lg:space-y-6">
-          <div className="bg-white rounded-xl p-4 lg:p-6 shadow-sm ring-1 ring-[#c6c6cd]/10">
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,2fr)_minmax(0,1fr)] gap-3 lg:grid-cols-12 lg:grid-rows-1 lg:gap-5">
+        {/* Group and finance panels keep their own scroll areas. */}
+        <div className="order-2 grid min-h-0 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-3 lg:order-1 lg:col-span-3 lg:col-start-1 lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-5">
+          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl bg-white p-3 shadow-sm ring-1 ring-[#c6c6cd]/10 sm:p-4 lg:p-5">
             <div className="flex justify-between items-center mb-4 lg:mb-6">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#45464d]">Groups</h3>
               <Link to="/groups/new" className="text-[#006398] hover:bg-[#006398]/5 p-1 rounded transition-colors">
                 <Plus className="h-4 w-4" />
               </Link>
             </div>
-            <ul className="space-y-2 lg:space-y-3">
+            <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 lg:space-y-2">
               <li>
                 <button
                   onClick={() => { setSelectedGroupId(null); setPage(1); }}
@@ -384,9 +407,9 @@ export function ContactsManagement() {
                       : 'text-[#45464d] hover:bg-[#f2f4f6]'
                   }`}
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#006398]"></span>
-                    All Contacts
+                    <span className="truncate">All Contacts</span>
                   </span>
                   <span className="bg-[#006398]/10 px-2 py-0.5 rounded text-[10px]">{total}</span>
                 </button>
@@ -401,30 +424,30 @@ export function ContactsManagement() {
                         : 'text-[#45464d] font-medium hover:bg-[#f2f4f6]'
                     }`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#c6c6cd]"></span>
-                      {cleanGroupName(group.name)}
+                      <span className="truncate">{cleanGroupName(group.name)}</span>
                     </span>
                     <span className="text-[#45464d]/50 text-[10px]">{getGroupCount(group)}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <Link to="/groups" className="mt-4 lg:mt-6 w-full py-2 text-xs font-semibold text-[#188ace] hover:underline text-center block">
+            <Link to="/groups" className="mt-2 block w-full shrink-0 py-1 text-center text-xs font-semibold text-[#188ace] hover:underline lg:mt-4 lg:py-2">
               Manage Groups
             </Link>
           </div>
 
-          <div className="bg-[#eceef0] rounded-xl p-4 lg:p-6 border border-transparent">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#45464d] mb-4">Financial Status</h3>
+          <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain rounded-xl border border-transparent bg-[#eceef0] p-3 sm:p-4 lg:p-5">
+            <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#45464d] lg:mb-4 lg:text-xs">Financial Status</h3>
             {loadingSummary ? (
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="h-5 w-5 animate-spin text-[#006398]" />
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3 lg:space-y-4">
                 <div>
-                  <div className="text-sm font-medium text-[#45464d] flex justify-between mb-1">
+                  <div className="mb-1 flex flex-col text-xs font-medium text-[#45464d] lg:flex-row lg:justify-between lg:text-sm">
                     <span>Total Paid</span>
                     <span className="text-[#191c1e] font-bold">{formatCurrency(financialSummary?.total_paid || 0)}</span>
                   </div>
@@ -433,7 +456,7 @@ export function ContactsManagement() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-[#45464d] flex justify-between mb-1">
+                  <div className="mb-1 flex flex-col text-xs font-medium text-[#45464d] lg:flex-row lg:justify-between lg:text-sm">
                     <span>Outstanding</span>
                     <span className="text-[#ba1a1a] font-bold">{formatCurrency(financialSummary?.total_outstanding || 0)}</span>
                   </div>
@@ -447,9 +470,9 @@ export function ContactsManagement() {
         </div>
 
         {/* Table - shows on top on mobile, right on desktop */}
-        <div className="order-1 lg:order-2 lg:col-span-9 bg-white rounded-xl shadow-sm ring-1 ring-[#c6c6cd]/10 overflow-hidden flex flex-col">
-          <div className="p-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#eceef0]">
-            <div className="flex items-center gap-3">
+        <div className="order-1 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#c6c6cd]/10 lg:order-2 lg:col-span-9 lg:col-start-4">
+          <div className="flex shrink-0 flex-col gap-3 border-b border-[#eceef0] p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
               <div className="flex items-center gap-2 bg-[#eceef0] px-3 py-1.5 rounded-md text-sm font-medium text-[#191c1e]">
                 <input
                   className="rounded border-[#c6c6cd] text-[#006398] focus:ring-[#006398]"
@@ -461,11 +484,9 @@ export function ContactsManagement() {
               </div>
                   {selectedContactIds.length > 0 && (
                 <div className="flex items-center gap-1">
-                  <Link to={`/contacts/move?ids=${selectedContactIds.join(',')}`}>
-                    <button className="p-2 hover:bg-[#f2f4f6] rounded transition-colors text-[#45464d] disabled:opacity-30" title="Move to Group">
-                      <FolderInput className="h-5 w-5" />
-                    </button>
-                  </Link>
+                  <button onClick={() => setRelocationOpen(true)} className="p-2 hover:bg-[#f2f4f6] rounded transition-colors text-[#45464d] disabled:opacity-30" title="Relocate to group">
+                    <FolderInput className="h-5 w-5" />
+                  </button>
                   <Link to={`/contacts/reminder?ids=${selectedContactIds.join(',')}`}>
                     <button className="p-2 hover:bg-[#f2f4f6] rounded transition-colors text-[#45464d] disabled:opacity-30" title="Send Email">
                       <Mail className="h-5 w-5" />
@@ -481,11 +502,11 @@ export function ContactsManagement() {
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="relative min-w-[9rem] flex-1 sm:flex-none">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#45464d]" />
                 <Input
-                  className="pl-10 bg-[#f2f4f6] border-none rounded-md text-sm"
+                  className="w-full rounded-md border-none bg-[#f2f4f6] pl-10 text-sm sm:w-48"
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
@@ -579,24 +600,24 @@ export function ContactsManagement() {
           </div>
 
           {loading && (
-            <div className="flex justify-center py-12">
+            <div className="flex min-h-0 flex-1 items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-[#006398]" />
             </div>
           )}
 
-          {error && <div className="text-center py-12 text-[#ba1a1a]">{error}</div>}
+          {error && <div className="flex min-h-0 flex-1 items-center justify-center p-6 text-center text-[#ba1a1a]">{error}</div>}
 
           {!loading && !error && contacts.length === 0 && (
-            <div className="text-center py-12 text-[#45464d]">
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6 text-center text-[#45464d]">
               No contacts found. Add your first contact to get started.
             </div>
           )}
 
           {!loading && !error && contacts.length > 0 && (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead className="hidden md:table-header-group">
+              <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
+                <table className="w-full min-w-[34rem] border-collapse text-left">
+                  <thead className="sticky top-0 z-10 hidden bg-white md:table-header-group">
                     <tr className="bg-[#f2f4f6]/50">
                       <th className="px-4 lg:px-6 py-3 lg:py-4 text-xs font-bold uppercase tracking-wider text-[#45464d] w-10">
                         <input
@@ -630,7 +651,7 @@ export function ContactsManagement() {
                               {getInitials(contact.first_name, contact.last_name)}
                             </div>
                             <div className="min-w-0">
-                              <div className="text-sm font-bold text-[#191c1e] truncate">{getFullName(contact)}</div>
+                              <Link to={`/contacts/${contact.id}`} className="block truncate text-sm font-bold text-[#191c1e] hover:text-[#006398] hover:underline">{getFullName(contact)}</Link>
                               <div className="text-xs text-[#45464d] truncate">{contact.email}</div>
                             </div>
                           </div>
@@ -673,8 +694,16 @@ export function ContactsManagement() {
                         <td className="px-4 lg:px-6 py-3 lg:py-4 text-right">
                           <div className="flex items-center justify-end gap-1">
                             <Link
+                              to={`/contacts/${contact.id}`}
+                              className="rounded p-2 text-[#45464d] transition-colors hover:bg-[#f2f4f6]"
+                              title="View contact profile"
+                            >
+                              <span className="text-xs font-semibold">View</span>
+                            </Link>
+                            <Link
                               to={`/contacts/${contact.id}/edit`}
                               className="p-2 hover:bg-[#f2f4f6] rounded transition-colors text-[#45464d]"
+                              title="Edit contact"
                             >
                               <Edit className="h-4 w-4 lg:h-5 lg:w-5" />
                             </Link>
@@ -692,7 +721,7 @@ export function ContactsManagement() {
                 </table>
               </div>
 
-              <div className="p-4 lg:p-6 border-t border-[#eceef0] flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex shrink-0 flex-col items-center justify-between gap-3 border-t border-[#eceef0] p-3 sm:flex-row sm:gap-4 sm:p-4 lg:p-5">
                 <span className="text-xs font-medium text-[#45464d]">
                   Showing {total === 0 ? 0 : ((page - 1) * limit) + 1} to {Math.min(page * limit, total)} of {total.toLocaleString()}
                 </span>
@@ -721,6 +750,22 @@ export function ContactsManagement() {
           )}
         </div>
       </div>
+
+      {relocationOpen && (() => {
+        const firstContact = contacts.find(contact => contact.id === selectedContactIds[0])
+        const currentGroup = firstContact?.groups?.map(group => group.name).join(', ') || 'Unassigned'
+        const availableGroups = flattenGroups(groups)
+        return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="relocate-title">
+          <div className="w-full max-w-lg rounded-lg bg-white p-5 shadow-2xl sm:p-6">
+            <div className="mb-5 flex items-start justify-between gap-4"><div><h2 id="relocate-title" className="text-xl font-bold tracking-tight text-slate-900">Relocate Entity</h2><p className="mt-1 text-xs text-slate-500">Select a new organizational container for this record.</p></div><button type="button" onClick={() => setRelocationOpen(false)} aria-label="Close relocation dialog" className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5" /></button></div>
+            <div className="mb-5 flex items-center justify-between gap-3 rounded-md bg-slate-100 p-3"><div className="min-w-0"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Current contact{selectedContactIds.length === 1 ? '' : 's'}</p><p className="mt-1 truncate text-sm font-semibold text-slate-900">{selectedContactIds.length === 1 ? firstContact ? getFullName(firstContact) : 'Selected contact' : `${selectedContactIds.length} selected contacts`}</p>{selectedContactIds.length === 1 && firstContact && <p className="truncate text-xs text-slate-500">{firstContact.email}</p>}</div><div className="shrink-0 text-right"><p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Current group</p><p className="mt-1 max-w-40 truncate text-xs font-semibold text-slate-700">{currentGroup}</p></div></div>
+            <label htmlFor="relocation-destination" className="mb-2 block text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Destination group</label>
+            <div className="relative"><select id="relocation-destination" value={relocationGroupId} onChange={event => setRelocationGroupId(event.target.value)} className="h-11 w-full appearance-none rounded-md border border-slate-200 bg-white px-3 pr-10 text-sm text-slate-800 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"><option value="">Select an organizational group…</option>{availableGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-slate-400" /></div>
+            <div className="mt-4 flex gap-2 rounded-md bg-indigo-50 p-3 text-xs leading-5 text-slate-600"><Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" /><p>Moving this contact will update its group assignment and associated ledger access.</p></div>
+            <div className="mt-5 flex items-center gap-3"><Button type="button" onClick={handleRelocate} disabled={!relocationGroupId || relocating} className="flex-1 bg-black hover:bg-slate-800">{relocating ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Moving…</> : <>Confirm Move <span className="ml-2">→</span></>}</Button><Button type="button" variant="ghost" onClick={() => setRelocationOpen(false)} disabled={relocating}>Cancel</Button></div>
+          </div>
+        </div>
+      })()}
 
       {deleteModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
